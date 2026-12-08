@@ -26,6 +26,3 @@ Claude, Codex, GitHub Pages
 Builder - Adrijus, Nika · Product lead - Daria · Researcher - Kaja · Tester and video lead - Muhammad, Yakov
 
 All data in this app is invented example data.
-Build log: [BUILD_LOG.md](BUILD_LOG.md)
-
-All data in this app is invented example data.
