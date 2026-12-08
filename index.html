@@ -751,7 +751,7 @@ share(){
 },
 vote(){
   const Q=quizList();
-  $$("[data-face]").forEach(b=>b.onclick=()=>{ QZ.a[QZ.i]=+b.dataset.face; $$("[data-face]").forEach(x=>x.classList.toggle("sel",x===b)); const q=$("#quiz"); setTimeout(()=>{ if(q) q.classList.add("out"); setTimeout(()=>{ QZ.i++; render(); },200); },180); });
+  $$("[data-face]").forEach(b=>b.onclick=()=>{ if(QZ.lock) return; QZ.lock=1; const i0=QZ.i; QZ.a[QZ.i]=+b.dataset.face; $$("[data-face]").forEach(x=>x.classList.toggle("sel",x===b)); const q=$("#quiz"); setTimeout(()=>{ if(q) q.classList.add("out"); setTimeout(()=>{ QZ.lock=0; if(QZ.i!==i0) return; QZ.i++; render(); },200); },180); });
   const qb=$("#qBack"); if(qb) qb.onclick=()=>{ QZ.i=Math.max(0,Math.min(QZ.i,Q.length)-1); render(); };
   const read=()=>S.d.opts.map((_,oi)=>S.d.crit.map((_,ci)=>{ const k=Q.findIndex(([o,c])=>o===oi&&c===ci); return QZ.a[k]||3; }));
   const av=$("#addVote"); if(av) av.onclick=()=>{ S.votes.push(read()); QZ={i:0,a:[]}; save(); toast("Vote saved and hidden 🙈 Pass the phone on"); go("share"); };
