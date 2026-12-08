@@ -1,0 +1,13 @@
+{
+  "name": "FairDecide",
+  "short_name": "FairDecide",
+  "description": "Decide together, fairly: secret voting, clear results and team rooms.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e2dedc",
+  "theme_color": "#35312d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
