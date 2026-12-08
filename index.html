@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FairDecide · fair team decisions across borders</title>
+<meta name="description" content="FairDecide helps international start-up teams make big decisions together: anonymous scoring, a decision matrix, groupthink and escalation warnings, and a clear decision card.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<style>
+:root{
+  --bg:#f4f2ff; --card:#ffffff; --ink:#1d1b33; --muted:#6b6886; --line:#e4e1f5;
+  --brand:#5b3df5; --brand2:#ff5d8f; --brand-soft:#ece8ff;
+  --green:#14a36b; --green-soft:#e2f7ee; --amber:#d98a00; --amber-soft:#fff3d6;
+  --red:#e0344b; --red-soft:#ffe3e7; --blue:#2273e6; --blue-soft:#e2eeff;
+  --radius:18px; --shadow:0 6px 24px rgba(40,20,120,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 64px}
+header.top{background:linear-gradient(135deg,var(--brand),#8a3df5 55%,var(--brand2));color:#fff;padding:14px 0}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-bottom:0}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.01em;cursor:pointer;background:none;border:0;color:#fff;padding:0}
+.logo span{opacity:.85;font-weight:600}
+.top small{opacity:.85}
+.steps{display:flex;gap:6px;margin:18px 0 8px;flex-wrap:wrap}
+.steps .s{flex:1;min-width:38px;height:6px;border-radius:6px;background:var(--line)}
+.steps .s.on{background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.steplabel{font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+h1{font-size:1.9rem;line-height:1.15;margin:.2em 0 .3em;letter-spacing:-.02em}
+h2{font-size:1.35rem;line-height:1.2;margin:.1em 0 .4em;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:.2em 0 .4em}
+p{margin:.4em 0 .8em}
+.muted{color:var(--muted)}
+.hero{background:linear-gradient(160deg,#fff,#f7f3ff);position:relative;overflow:hidden}
+.hero:after{content:"🌍";position:absolute;right:-10px;top:-14px;font-size:110px;opacity:.12}
+.stat{display:flex;gap:12px;align-items:center;background:var(--brand-soft);border-radius:14px;padding:12px 14px;margin:10px 0}
+.stat b{font-size:1.6rem;color:var(--brand);min-width:64px}
+.quote{border-left:4px solid var(--brand2);padding:6px 12px;margin:12px 0;font-style:italic}
+.quote small{display:block;font-style:normal;color:var(--muted);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 18px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;min-height:48px;text-decoration:none;transition:transform .08s, box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b9a9ff;outline-offset:2px}
+.btn.alt{background:var(--brand-soft);color:var(--brand)}
+.btn.pink{background:var(--brand2)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.small{padding:8px 12px;min-height:38px;font-size:.9rem;border-radius:11px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 180px}
+.theory{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:.8rem;border-radius:999px;padding:5px 11px;border:0;cursor:pointer;margin:0 6px 6px 0}
+.theory-box{background:var(--blue-soft);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:4px 0 10px;display:none}
+.theory-box.open{display:block}
+label{font-weight:650;display:block;margin:12px 0 6px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-height:46px}
+textarea{min-height:90px;resize:vertical}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;cursor:pointer;width:100%}
+.opt .em{font-size:1.6rem;line-height:1}
+.opt b{display:block}
+.opt small{color:var(--muted)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.g.sel{border-color:var(--green);background:var(--green-soft)}
+.opt.a.sel{border-color:var(--amber);background:var(--amber-soft)}
+.opt.r.sel{border-color:var(--red);background:var(--red-soft)}
+.list-item{display:flex;gap:8px;align-items:center;margin:8px 0}
+.list-item input[type=text]{flex:1}
+.list-item select{width:auto;min-width:118px}
+.x{border:0;background:var(--red-soft);color:var(--red);width:40px;height:40px;border-radius:10px;cursor:pointer;font-weight:800;flex:none}
+.alert{border-radius:14px;padding:14px;margin:12px 0;display:flex;gap:12px;align-items:flex-start}
+.alert .em{font-size:1.5rem;line-height:1.1}
+.alert.red{background:var(--red-soft)}
+.alert.amber{background:var(--amber-soft)}
+.alert.green{background:var(--green-soft)}
+.alert.blue{background:var(--blue-soft)}
+.alert .t{display:block;font-weight:800;margin-bottom:2px}
+.alert p{margin:.2em 0}
+.alert ul{margin:.3em 0;padding-left:1.1em}
+.score-block{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.score-block h3{display:flex;justify-content:space-between;align-items:center}
+.srow{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;margin:6px 0;font-size:.92rem}
+.srow output{font-weight:800;text-align:center;background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:2px 0}
+input[type=range]{width:100%;accent-color:var(--brand);height:28px}
+.bar{background:var(--line);border-radius:10px;height:14px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .6s}
+.rank{display:grid;grid-template-columns:28px 1fr 56px;gap:10px;align-items:center;margin:10px 0}
+.rank .n{font-weight:800;color:var(--muted)}
+.rank .lbl{font-weight:700}
+.rank .v{font-weight:800;text-align:right}
+.rank.win .n{color:var(--brand)}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:420px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:650}
+td.hi{background:var(--green-soft);font-weight:700}
+td.lo{background:var(--red-soft)}
+tr.win td:first-child{font-weight:800;color:var(--brand)}
+.decision-card{background:linear-gradient(160deg,#fff,#fff7fb);border:2px solid var(--brand2);border-radius:20px;padding:18px;white-space:pre-wrap;font-size:.98rem}
+.pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.8rem}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;background:#f7f6fd;border:1.5px dashed #c9c1f7;border-radius:12px;padding:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:650;transition:transform .25s;z-index:9;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+.center{text-align:center}
+.big-em{font-size:3rem}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.models div{background:#f7f6fd;border-radius:12px;padding:10px;font-size:.85rem}
+.models b{display:block}
+.votecount{font-size:2.4rem;font-weight:800;color:var(--brand)}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px 0}
+@media (max-width:480px){
+  h1{font-size:1.6rem}
+  .srow{grid-template-columns:86px 1fr 30px}
+  .models{grid-template-columns:1fr}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="logo" id="homeBtn" type="button" aria-label="FairDecide home">⚖️ FairDecide <span>· decide together</span></button>
+    <small id="topInfo"></small>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<footer>FairDecide · hackathon prototype · example data only, nothing is sent to a server</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ===================== Content you may edit ===================== */
+// Our interview quote (exact words), job and age range. Leave text empty to hide it.
+const INTERVIEW = {
+  text: "",
+  who: ""
+};
+
+/* ===================== Course models (shown as badges) ===================== */
+const MODELS = {
+  programmed: {t:"Programmed vs nonprogrammed decisions", d:"Programmed decisions are routine: the team already has a rule, so no vote is needed. Nonprogrammed decisions are new, big or hard to undo: they need a structured group process."},
+  certainty: {t:"Certainty · Risk · Uncertainty", d:"Certainty: we know the outcome. Risk: we can estimate the chances. Uncertainty: we can't estimate them. The more uncertain, the smaller and more reversible the first step should be."},
+  matrix: {t:"Decision matrix", d:"Score every option on the same criteria, give each criterion a weight, and add up the weighted scores. The decision is based on evidence, not on who talks loudest."},
+  group: {t:"Group decisions · anonymous input", d:"Groups can use more knowledge than one person, but status and loud voices can take over. Secret, independent scoring before discussion gives quiet members an equal voice."},
+  ev: {t:"Expected value", d:"Expected value = chance of success × value if it works. Under risk, compare options on expected value, not on the best case."},
+  groupthink: {t:"Groupthink · devil's advocate", d:"Groupthink: a team agrees too fast to keep harmony and stops looking for risks. A devil's advocate is given the job of arguing against the favourite option so the risks are said out loud."},
+  escalation: {t:"Escalation of commitment", d:"Teams keep investing in a failing option because of money and time already spent (sunk cost). Judge options on future costs and benefits only."},
+  lenses: {t:"Clear communication of the decision", d:"A decision only works if everyone understands the same thing: what was decided, why, who does what and by when, in short, simple sentences for non-native speakers."}
+};
+
+/* ===================== Demo data ===================== */
+const DEMO = {
+  id:"demo",
+  q:"Which country should we launch in first?",
+  opts:["Poland","Germany","Spain"],
+  crit:[{n:"Cost to enter",w:2},{n:"Speed to first sale",w:2},{n:"Low risk",w:3},{n:"Team fit (language, contacts)",w:1}],
+  type:"non", cert:"risk", probs:[50,60,45], sunk:1, sunkNote:"We already paid €900 for the German translation of our website."
+};
+// 5 members (LT, ES, DE, CN, NG). Scores: [option][criterion], 1–5. They mostly agree on Germany.
+const DEMO_VOTES = [
+  [[3,3,3,4],[4,4,4,4],[3,3,3,3]],
+  [[3,3,3,3],[4,4,4,4],[3,3,3,4]],
+  [[3,4,3,3],[4,4,4,5],[3,3,3,3]],
+  [[3,3,3,3],[4,5,4,4],[3,3,3,3]],
+  [[4,3,3,3],[4,4,4,4],[3,3,4,3]]
+];
+
+/* ===================== State ===================== */
+let S = load() || fresh();
+function fresh(){ return {view:"home", d:null, votes:[], tri:{rule:null,big:null}, card:{owner:"",next:"",by:"",review:""}, voteMode:false}; }
+function save(){ try{ localStorage.setItem("fairdecide", JSON.stringify(S)); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem("fairdecide")); }catch(e){ return null; } }
+
+/* ===================== Helpers ===================== */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
+function b64e(obj){ const bytes=new TextEncoder().encode(JSON.stringify(obj)); let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function b64d(str){ str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; const bin=atob(str); const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); }
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
+function decisionId(d){ return hashStr(JSON.stringify([d.q,d.opts,d.crit,d.cert,d.probs,d.sunk])); }
+async function copy(text, msg){
+  try{ await navigator.clipboard.writeText(text); toast(msg||"Copied ✓"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast(msg||"Copied ✓");}catch(_){ toast("Copy failed: select the text and copy it"); } ta.remove(); }
+}
+function badge(key){ const m=MODELS[key]; return `<button type="button" class="theory" data-theory="${key}" aria-expanded="false">📘 ${esc(m.t)}</button><div class="theory-box" id="tb-${key}">${esc(m.d)}</div>`; }
+function stepsBar(n, label){ let h='<div class="steps" aria-hidden="true">'; for(let i=1;i<=6;i++) h+=`<div class="s ${i<=n?"on":""}"></div>`; return h+`</div><div class="steplabel">Step ${n} of 6 · ${esc(label)}</div>`; }
+function go(view){ S.view=view; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function shareLink(){ return location.origin + location.pathname + "#d=" + b64e(S.d); }
+function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+/* ===================== Maths: the decision matrix ===================== */
+// criterion where the winner is weakest compared with the best other option (or -1)
+function weakness(d,r,w){
+  let best=-1, gap=0.001;
+  d.crit.forEach((_,ci)=>{ const other=Math.max(...d.opts.map((_,k)=>k===w?-1:r.avg[k][ci])); const g=other-r.avg[w][ci]; if(g>gap){gap=g;best=ci;} });
+  if(best>=0) return best;
+  const lo=Math.min(...r.avg[w]); return lo<3.5 ? r.avg[w].indexOf(lo) : -1;
+}
+function strengths(d,r,w){ return d.crit.map((_,ci)=>ci).filter(ci=>d.opts.every((_,k)=>k===w||r.avg[w][ci]>r.avg[k][ci]+0.05)); }
+function compute(d, votes){
+  const nO=d.opts.length, nC=d.crit.length, wSum=d.crit.reduce((a,c)=>a+c.w,0);
+  const avg=[...Array(nO)].map((_,o)=>[...Array(nC)].map((_,c)=> votes.reduce((a,v)=>a+v[o][c],0)/votes.length));
+  // each voter's weighted total per option (1–5 scale)
+  const perVoter=votes.map(v=>v.map(row=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum));
+  const total=avg.map(row=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum);
+  const useEV = d.cert==="risk";
+  const ev = total.map((t,o)=> t*(d.probs[o]/100));
+  const key = useEV ? ev : total;
+  const order=[...Array(nO).keys()].sort((a,b)=>key[b]-key[a]);
+  // first choice of each voter
+  const firsts=perVoter.map(p=>p.indexOf(Math.max(...p)));
+  const firstCount=[...Array(nO)].map((_,o)=>firsts.filter(f=>f===o).length);
+  // disagreement: standard deviation of voters' totals per option
+  const sd=[...Array(nO)].map((_,o)=>{ const xs=perVoter.map(p=>p[o]); const m=xs.reduce((a,b)=>a+b,0)/xs.length; return Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/xs.length); });
+  // criterion with most disagreement for the winner
+  const win=order[0];
+  const critSd=d.crit.map((_,c)=>{ const xs=votes.map(v=>v[win][c]); const m=xs.reduce((a,b)=>a+b,0)/xs.length; return Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/xs.length); });
+  const avgSd = sd.reduce((a,b)=>a+b,0)/nO;
+  const unanimous = firstCount[win]===votes.length;
+  const margin = order.length>1 ? key[order[0]]-key[order[1]] : 99;
+  const groupthink = votes.length>=3 && unanimous && avgSd < 0.4;
+  return {avg,total,ev,useEV,key,order,firstCount,sd,critSd,win,avgSd,unanimous,margin,groupthink};
+}
+
+/* ===================== Views ===================== */
+function render(){
+  // A shared link opens the voting screen
+  const app=$("#app");
+  $("#topInfo").textContent = S.d && S.view!=="home" ? (S.d.id==="demo"?"Demo team":"") : "";
+  const v = VIEWS[S.view] ? S.view : "home";
+  app.innerHTML = VIEWS[v]();
+  bindCommon();
+  if(BIND[v]) BIND[v]();
+}
+
+const VIEWS = {
+home(){
+  return `
+  <section class="card hero">
+    <span class="pill">For international start-up teams</span>
+    <h1>Big decisions, made fairly.<br>Across countries and time zones.</h1>
+    <p class="muted">In a group chat the loudest voice wins, quiet members stay silent and messages get misread. FairDecide lets everyone score the options in secret, does the maths, warns you about groupthink and writes one clear message for the whole team.</p>
+    <div class="stat"><b>42%</b><span>of employees in global teams say <b>language barriers</b> are a top problem, and <b>44%</b> say different work hours. <small class="muted">(Capterra Collaboration Survey, 2024)</small></span></div>
+    ${INTERVIEW.text ? `<div class="quote">“${esc(INTERVIEW.text)}”<small>— ${esc(INTERVIEW.who)}</small></div>` : ""}
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="startBtn" type="button">✨ Start a decision</button>
+      <button class="btn pink" id="demoBtn" type="button">▶ Try the demo team</button>
+    </div>
+    ${S.d ? `<p style="margin-top:12px"><button class="btn ghost small" id="resumeBtn" type="button">↩ Continue: “${esc(S.d.q)}”</button></p>` : ""}
+  </section>
+  <section class="card">
+    <h3>How it works</h3>
+    <div class="models">
+      <div><b>1 · What kind of decision?</b>Routine or new?</div>
+      <div><b>2 · How sure are we?</b>Certainty, risk or uncertainty</div>
+      <div><b>3 · Set up the matrix</b>Options, criteria and weights</div>
+      <div><b>4 · Everyone scores in secret</b>Share one link, vote any time</div>
+      <div><b>5 · Results and warnings</b>Groupthink, devil's advocate, sunk cost</div>
+      <div><b>6 · Decision card</b>One clear message for everyone</div>
+    </div>
+  </section>`;
+},
+
+type(){
+  const t=S.tri;
+  const prog = t.rule===true && t.big===false;
+  return `
+  ${stepsBar(1,"What kind of decision is this?")}
+  <section class="card">
+    ${badge("programmed")}
+    <h2>Have you made this kind of decision before?</h2>
+    <div class="opts">
+      <button class="opt ${t.rule===true?"sel":""}" data-tri="rule" data-val="1" type="button"><span class="em">📋</span><span><b>Yes, we have a rule for it</b><small>e.g. who runs the weekly call, which tool to use</small></span></button>
+      <button class="opt ${t.rule===false?"sel":""}" data-tri="rule" data-val="0" type="button"><span class="em">🧭</span><span><b>No, this is new for us</b><small>e.g. a new market, a new hire, a new product</small></span></button>
+    </div>
+    <h2 style="margin-top:18px">Is it big, expensive or hard to undo?</h2>
+    <div class="opts">
+      <button class="opt ${t.big===true?"sel":""}" data-tri="big" data-val="1" type="button"><span class="em">🏔️</span><span><b>Yes</b><small>money, people or months are at stake</small></span></button>
+      <button class="opt ${t.big===false?"sel":""}" data-tri="big" data-val="0" type="button"><span class="em">🪶</span><span><b>No</b><small>easy to change next week</small></span></button>
+    </div>
+    ${t.rule===null||t.big===null ? "" : prog ? `
+      <div class="alert green"><span class="em">✅</span><div><b class="t">This is a programmed decision.</b><p>You already have a rule and it is easy to undo. Don't start a vote: apply your rule, post it in the chat and save everyone's time.</p></div></div>
+      <div class="row"><button class="btn alt" id="toCert" type="button">Use the full process anyway →</button></div>` : `
+      <div class="alert blue"><span class="em">🧠</span><div><b class="t">This is a nonprogrammed decision.</b><p>It is new, big or hard to undo. Let's decide it together, with a structured process, so every voice counts.</p></div></div>
+      <div class="row"><button class="btn" id="toCert" type="button">Next: how sure are we? →</button></div>`}
+  </section>`;
+},
+
+cert(){
+  const c=S.d.cert;
+  return `
+  ${stepsBar(2,"How sure are we?")}
+  <section class="card">
+    ${badge("certainty")}
+    <h2>How well can we predict what will happen?</h2>
+    <div class="opts">
+      <button class="opt g ${c==="certain"?"sel":""}" data-cert="certain" type="button"><span class="em">🟢</span><span><b>Certainty</b><small>We know the result of each option (e.g. fixed prices).</small></span></button>
+      <button class="opt a ${c==="risk"?"sel":""}" data-cert="risk" type="button"><span class="em">🟡</span><span><b>Risk</b><small>We can estimate the chance each option works (data, tests, experience).</small></span></button>
+      <button class="opt r ${c==="uncertain"?"sel":""}" data-cert="uncertain" type="button"><span class="em">🔴</span><span><b>Uncertainty</b><small>We can't really estimate the chances. Nobody has done this before.</small></span></button>
+    </div>
+    <div class="alert ${c==="certain"?"green":c==="risk"?"amber":"red"}"><span class="em">💡</span><div><b class="t">What this changes</b><p>${
+      c==="certain" ? "The app will rank the options on their weighted scores and give you a <b>final decision</b>." :
+      c==="risk" ? "You will add a <b>chance of success</b> for each option. The app ranks options on <b>expected value</b> and keeps the runner-up as <b>plan B</b>." :
+      "The app will not give a final decision. It gives a <b>trial decision</b>: a small, reversible test with a review date."
+    }</p></div></div>
+    <div class="row"><button class="btn ghost" data-go="type" type="button">← Back</button><button class="btn" data-go="setup" type="button">Next: set up the options →</button></div>
+  </section>`;
+},
+
+setup(){
+  const d=S.d;
+  return `
+  ${stepsBar(3,"Options, criteria and weights")}
+  <section class="card">
+    ${badge("matrix")}
+    <label for="q">The decision, as a question</label>
+    <input type="text" id="q" maxlength="120" value="${esc(d.q)}" placeholder="e.g. Which country should we launch in first?">
+    <label>Options (2–4)</label>
+    <div id="optList">${d.opts.map((o,i)=>`
+      <div class="list-item"><input type="text" data-opt="${i}" maxlength="40" value="${esc(o)}" aria-label="Option ${i+1}" placeholder="Option ${i+1}">${d.cert==="risk"?`<select data-prob="${i}" aria-label="Chance option ${i+1} works">${[10,20,30,40,50,60,70,80,90].map(p=>`<option value="${p}" ${d.probs[i]===p?"selected":""}>${p}% chance</option>`).join("")}</select>`:""}${d.opts.length>2?`<button class="x" data-delopt="${i}" type="button" aria-label="Remove option">×</button>`:""}</div>`).join("")}
+    </div>
+    ${d.opts.length<4?`<button class="btn alt small" id="addOpt" type="button">+ Add option</button>`:""}
+    ${d.cert==="risk"?`<p class="muted" style="font-size:.88rem;margin-top:8px">${badge("ev")}</p>`:""}
+    <label>Criteria and how much each one matters</label>
+    <div id="critList">${d.crit.map((c,i)=>`
+      <div class="list-item"><input type="text" data-crit="${i}" maxlength="34" value="${esc(c.n)}" aria-label="Criterion ${i+1}"><select data-w="${i}" aria-label="Weight of criterion ${i+1}"><option value="1" ${c.w===1?"selected":""}>Matters a bit</option><option value="2" ${c.w===2?"selected":""}>Important</option><option value="3" ${c.w===3?"selected":""}>Very important</option></select>${d.crit.length>2?`<button class="x" data-delcrit="${i}" type="button" aria-label="Remove criterion">×</button>`:""}</div>`).join("")}
+    </div>
+    ${d.crit.length<5?`<button class="btn alt small" id="addCrit" type="button">+ Add criterion</button>`:""}
+    <p class="muted" style="font-size:.85rem;margin-top:6px">Tip: write every criterion so that a <b>high score is good</b> (e.g. “Low risk”, not “Risk”).</p>
+    <label for="sunk">Have we already spent money or time on one option?</label>
+    ${badge("escalation")}
+    <select id="sunk"><option value="-1">No</option>${d.opts.map((o,i)=>`<option value="${i}" ${d.sunk===i?"selected":""}>Yes, on ${esc(o||"Option "+(i+1))}</option>`).join("")}</select>
+    ${d.sunk>=0?`<input type="text" id="sunkNote" style="margin-top:8px" maxlength="120" value="${esc(d.sunkNote||"")}" placeholder="What did we spend? e.g. €900 on a translation">`:""}
+    <div class="row" style="margin-top:18px"><button class="btn ghost" data-go="cert" type="button">← Back</button><button class="btn" id="toShare" type="button">Next: collect secret scores →</button></div>
+  </section>`;
+},
+
+share(){
+  const link=shareLink();
+  return `
+  ${stepsBar(4,"Everyone scores in secret")}
+  <section class="card">
+    ${badge("group")}
+    <h2>Collect secret scores 🗳️</h2>
+    <p>Nobody sees anyone else's scores until everyone has voted. A quiet teammate's score counts exactly as much as a founder's.</p>
+    <h3>🌍 Team in different time zones</h3>
+    <p class="muted">Send this link to the team chat. Each person votes when it suits them and sends back a <b>vote code</b>. No account, no names.</p>
+    <div class="code" id="linkBox">${esc(link)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="copyLink" type="button">📋 Copy voting link</button></div>
+    <h3 style="margin-top:18px">📱 Everyone in the same room or call</h3>
+    <p class="muted">Pass this phone around. Each person scores, then taps “Hide my vote” before handing it on.</p>
+    <div class="row"><button class="btn" id="voteHere" type="button">🗳️ Vote on this device</button></div>
+  </section>
+  <section class="card center">
+    <div class="votecount">${S.votes.length}</div>
+    <p class="muted">secret ${S.votes.length===1?"vote":"votes"} collected</p>
+    <div class="row"><button class="btn ghost" data-go="setup" type="button">← Edit options</button><button class="btn pink" data-go="results" type="button" ${S.votes.length<2?"disabled":""}>See results (min. 2 votes) →</button></div>
+  </section>`;
+},
+
+vote(){
+  const d=S.d;
+  return `
+  <section class="card">
+    ${badge("group")}
+    <span class="pill">Secret vote · no name saved</span>
+    <h2 style="margin-top:8px">${esc(d.q)}</h2>
+    <p class="muted">Score each option from 1 (bad) to 5 (great) on each criterion. Score alone, before you talk about it.</p>
+    ${d.opts.map((o,oi)=>`
+      <div class="score-block"><h3>${esc(o)}</h3>
+      ${d.crit.map((c,ci)=>`<div class="srow"><span>${esc(c.n)}</span><input type="range" min="1" max="5" step="1" value="3" data-s="${oi}-${ci}" aria-label="${esc(o)}: ${esc(c.n)}"><output id="o-${oi}-${ci}">3</output></div>`).join("")}
+      </div>`).join("")}
+    <div class="row" style="margin-top:12px">
+      ${S.voteMode==="remote"
+        ? `<button class="btn" id="makeCode" type="button">✅ Finish and get my vote code</button>`
+        : `<button class="btn" id="addVote" type="button">🙈 Save and hide my vote</button><button class="btn ghost" data-go="share" type="button">Cancel</button>`}
+    </div>
+  </section>`;
+},
+
+votecode(){
+  return `
+  <section class="card center">
+    <div class="big-em">✅</div>
+    <h2>Thanks! Your vote is ready.</h2>
+    <p>Copy your vote code and send it to the person who shared the link. It contains only numbers, not your name.</p>
+    <div class="code" id="codeBox">${esc(S.lastCode||"")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="copyCode" type="button">📋 Copy my vote code</button></div>
+  </section>`;
+},
+
+results(){
+  const d=S.d, r=compute(d,S.votes), w=r.win, ru=r.order[1];
+  const maxKey=Math.max(...r.key,0.0001);
+  const winCritWeak = weakness(d,r,w);
+  const runnerBetter = ru==null?[]:d.crit.map((c,ci)=>ci).filter(ci=>r.avg[ru][ci]>r.avg[w][ci]+0.2);
+  const contested = r.critSd.indexOf(Math.max(...r.critSd));
+  const risks=[];
+  if(winCritWeak>=0) risks.push(`${esc(d.opts[w])} is weakest on <b>${esc(d.crit[winCritWeak].n)}</b> (${fmt(r.avg[w][winCritWeak])}/5). What happens if this goes wrong?`);
+  else risks.push(`${esc(d.opts[w])} has no clear weak spot in the scores. What could still go wrong that our criteria do not measure?`);
+  if(runnerBetter.length) risks.push(`${esc(d.opts[ru])} beats it on <b>${runnerBetter.map(ci=>esc(d.crit[ci].n)).join(", ")}</b>. Are we sure those matter less?`);
+  if(r.critSd[contested]>=0.75) risks.push(`The team disagrees most about <b>${esc(d.crit[contested].n)}</b>. Ask the people who scored it lowest why.`);
+  if(r.useEV) risks.push(`We guessed a ${d.probs[w]}% chance of success. What evidence is that based on?`);
+  if(d.cert==="uncertain") risks.push(`Nobody can predict this well. What is the smallest test that would tell us more?`);
+  const sunkWin = d.sunk===w, hasSunk = d.sunk>=0;
+  return `
+  ${stepsBar(5,"Results and warnings")}
+  <section class="card">
+    ${badge("matrix")}${r.useEV?badge("ev"):""}
+    <h2>${esc(d.q)}</h2>
+    <p class="muted">${S.votes.length} secret votes · ranked on ${r.useEV?"<b>expected value</b> (score × chance of success)":"<b>weighted score</b>"}</p>
+    ${r.order.map((o,i)=>`<div class="rank ${i===0?"win":""}"><span class="n">${i===0?"🏆":"#"+(i+1)}</span><div><div class="lbl">${esc(d.opts[o])} <small class="muted">· ${r.firstCount[o]} of ${S.votes.length} ranked it first</small></div><div class="bar"><i style="width:${Math.max(4,r.key[o]/maxKey*100)}%"></i></div></div><span class="v">${fmt(r.key[o])}</span></div>`).join("")}
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th>${d.crit.map(c=>`<th>${esc(c.n)}<br><small>×${c.w}</small></th>`).join("")}<th>Score /5</th>${r.useEV?"<th>Chance</th><th>Expected value</th>":""}</tr></thead>
+      <tbody>${d.opts.map((o,oi)=>`<tr class="${oi===w?"win":""}"><td>${esc(o)}</td>${d.crit.map((c,ci)=>{ const col=d.opts.map((_,k)=>r.avg[k][ci]); const hi=r.avg[oi][ci]===Math.max(...col), lo=r.avg[oi][ci]===Math.min(...col)&&!hi; return `<td class="${hi?"hi":lo?"lo":""}">${fmt(r.avg[oi][ci])}</td>`; }).join("")}<td><b>${fmt(r.total[oi])}</b></td>${r.useEV?`<td>${d.probs[oi]}%</td><td><b>${fmt(r.ev[oi])}</b></td>`:""}</tr>`).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    ${badge("groupthink")}
+    <h2>Warning signs ⚠️</h2>
+    ${r.groupthink ? `
+      <div class="alert red"><span class="em">🐑</span><div><b class="t">Groupthink alert</b><p>All ${S.votes.length} people ranked ${esc(d.opts[w])} first, with almost the same scores. Fast agreement can mean people stopped looking for problems.</p></div></div>` :
+      r.margin < 0.25 ? `
+      <div class="alert amber"><span class="em">⚖️</span><div><b class="t">Too close to call</b><p>${esc(d.opts[w])} and ${esc(d.opts[ru])} are almost equal. Talk about the criteria where they differ before you decide.</p></div></div>` : `
+      <div class="alert green"><span class="em">👍</span><div><b class="t">Healthy disagreement</b><p>People scored differently, so the result combines different views. Still, let one person challenge the winner.</p></div></div>`}
+    <div class="alert blue"><span class="em">😈</span><div><b class="t">Devil's advocate: ${r.groupthink?"required":"recommended"}</b>
+      <p>Pick one person who must argue <b>against ${esc(d.opts[w])}</b> for 5 minutes. Tip: choose the person who spoke least in the last meeting. Use these questions:</p>
+      <ul>${risks.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <div class="row" style="margin-top:8px"><button class="btn alt small" id="aiDA" type="button">🤖 Ask an AI devil's advocate</button><button class="btn ghost small" id="aiCopy" type="button">Copy the AI prompt</button></div>
+      <p class="muted" style="font-size:.8rem;margin:.4em 0 0">Opens Claude in a new tab with the results. No scores or names leave this page unless you send them.</p>
+    </div></div>
+    ${badge("escalation")}
+    ${hasSunk ? (sunkWin ? `
+      <div class="alert red"><span class="em">💸</span><div><b class="t">Sunk-cost alert</b><p>You already spent on <b>${esc(d.opts[d.sunk])}</b>${d.sunkNote?` (“${esc(d.sunkNote)}”)`:""}, and it won. Ask honestly: <i>if we had spent nothing yet, would we still choose it?</i> Money already spent can't come back. Only future costs and benefits count.</p></div></div>` : `
+      <div class="alert green"><span class="em">🧾</span><div><b class="t">No escalation</b><p>You already spent on ${esc(d.opts[d.sunk])}, but the team did not let that decide. Good: judging on future value, not sunk cost.</p></div></div>`)
+      : `<div class="alert green"><span class="em">🧾</span><div><b class="t">No sunk cost</b><p>Nothing spent yet on any option, so there's no pressure to continue a past choice.</p></div></div>`}
+    <div class="row"><button class="btn ghost" data-go="share" type="button">← Add more votes</button><button class="btn" data-go="card" type="button">Next: decision card →</button></div>
+  </section>`;
+},
+
+card(){
+  const c=S.card;
+  return `
+  ${stepsBar(6,"One clear message for everyone")}
+  <section class="card">
+    ${badge("lenses")}
+    <h2>Who does what, by when?</h2>
+    <label for="owner">Who owns the next step? (a role is fine)</label>
+    <input type="text" id="owner" maxlength="50" value="${esc(c.owner)}" placeholder="e.g. Marketing lead (Lithuania office)">
+    <label for="next">First action</label>
+    <input type="text" id="next" maxlength="100" value="${esc(c.next)}" placeholder="e.g. Contact 10 shops in Warsaw">
+    <div class="row"><div style="flex:1 1 140px"><label for="by">Deadline</label><input type="date" id="by" value="${esc(c.by)}"></div>
+    <div style="flex:1 1 140px"><label for="review">Review date</label><input type="date" id="review" value="${esc(c.review)}"></div></div>
+  </section>
+  <section class="card">
+    <h3>📩 Your decision card <small class="muted">· short sentences, simple English</small></h3>
+    <div class="decision-card" id="cardText">${esc(cardText())}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="copyCard" type="button">📋 Copy for the team chat</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" data-go="results" type="button">← Back to results</button><button class="btn alt" id="newDecision" type="button">✨ New decision</button></div>
+  </section>`;
+}
+};
+
+function cardText(){
+  const d=S.d, r=compute(d,S.votes), w=r.win, ru=r.order[1], c=S.card;
+  const strong = strengths(d,r,w);
+  const weak = weakness(d,r,w);
+  const title = d.cert==="uncertain" ? "🧪 TRIAL DECISION" : d.cert==="risk" ? "✅ DECISION (with plan B)" : "✅ DECISION";
+  const lines=[];
+  lines.push(`${title}: ${d.opts[w]}`);
+  lines.push(`Question: ${d.q}`);
+  lines.push("");
+  lines.push(`WHY: ${S.votes.length} people scored in secret. ${d.opts[w]} got the best ${r.useEV?"expected value":"score"} (${fmt(r.key[w])}). ${r.firstCount[w]} of ${S.votes.length} ranked it first.`);
+  if(strong.length) lines.push(`It is strongest on: ${strong.map(ci=>d.crit[ci].n).join(", ")}.`);
+  if(weak>=0) lines.push(`RISK WE ACCEPT: it is weaker on ${d.crit[weak].n}.`);
+  if(d.cert==="risk" && ru!=null) lines.push(`PLAN B: ${d.opts[ru]}, if this does not work.`);
+  if(d.cert==="uncertain") lines.push(`THIS IS A TEST: we try it small first. We decide again on the review date.`);
+  lines.push("");
+  lines.push(`WHO: ${c.owner||"(add an owner)"}`);
+  lines.push(`FIRST STEP: ${c.next||"(add the first action)"}`);
+  lines.push(`DEADLINE: ${c.by||"(add a date)"}`);
+  lines.push(`REVIEW: ${c.review||"(add a date)"}`);
+  lines.push("");
+  lines.push(`Questions? Reply in this thread within 24 hours, in any language. Every voice counts. 🌍`);
+  return lines.join("\n");
+}
+
+function aiPrompt(){
+  const d=S.d, r=compute(d,S.votes);
+  const rows=d.opts.map((o,oi)=>`- ${o}: ${d.crit.map((c,ci)=>`${c.n} ${fmt(r.avg[oi][ci])}/5`).join(", ")}; weighted score ${fmt(r.total[oi])}${r.useEV?`, chance ${d.probs[oi]}%, expected value ${fmt(r.ev[oi])}`:""}`).join("\n");
+  return `Act as a devil's advocate for a small international start-up team.\nDecision: ${d.q}\nCriteria and weights: ${d.crit.map(c=>`${c.n} (x${c.w})`).join(", ")}\nAverage secret scores from ${S.votes.length} team members:\n${rows}\nThe winner is ${d.opts[r.win]}.${d.sunk>=0?` We already spent money or time on ${d.opts[d.sunk]}${d.sunkNote?` (${d.sunkNote})`:""}.`:""}\nGive the 3 strongest arguments AGAINST the winner, 1 risk the team may have missed, and 1 small test we could run before committing. Use short, simple English for non-native speakers.`;
+}
+
+/* ===================== Event binding ===================== */
+function bindCommon(){
+  document.querySelectorAll("[data-theory]").forEach(b=>b.onclick=()=>{ const box=document.getElementById("tb-"+b.dataset.theory); const open=box.classList.toggle("open"); b.setAttribute("aria-expanded",open); });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(!b.disabled) go(b.dataset.go); });
+}
+function newDecision(){
+  S.d={id:"", q:"", opts:["",""], crit:[{n:"Cost",w:2},{n:"Speed",w:2},{n:"Low risk",w:3},{n:"Team fit",w:1}], type:"", cert:"risk", probs:[50,50,50,50], sunk:-1, sunkNote:""};
+  S.votes=[]; S.tri={rule:null,big:null}; S.card={owner:"",next:"",by:"",review:""};
+  go("type");
+}
+const BIND = {
+home(){
+  $("#startBtn").onclick=newDecision;
+  $("#demoBtn").onclick=()=>{
+    S.d=JSON.parse(JSON.stringify(DEMO)); S.d.id=decisionId(S.d);
+    S.votes=JSON.parse(JSON.stringify(DEMO_VOTES)); S.tri={rule:false,big:true};
+    S.card={owner:"Marketing lead (Vilnius)",next:"Run a 2-week test campaign in the winning country",by:"",review:""};
+    go("results"); toast("Demo: 5 people from 5 countries have voted");
+  };
+  const r=$("#resumeBtn"); if(r) r.onclick=()=>go(S.votes.length>=2?"results":"share");
+},
+type(){
+  document.querySelectorAll("[data-tri]").forEach(b=>b.onclick=()=>{ S.tri[b.dataset.tri]=b.dataset.val==="1"; save(); render(); });
+  const n=$("#toCert"); if(n) n.onclick=()=>{ S.d.type = (S.tri.rule===true&&S.tri.big===false)?"prog":"non"; go("cert"); };
+},
+cert(){
+  document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>{ S.d.cert=b.dataset.cert; save(); render(); });
+},
+setup(){
+  const d=S.d;
+  const sync=()=>{
+    d.q=$("#q").value.trim();
+    document.querySelectorAll("[data-opt]").forEach(i=>d.opts[+i.dataset.opt]=i.value.trim());
+    document.querySelectorAll("[data-prob]").forEach(s=>d.probs[+s.dataset.prob]=+s.value);
+    document.querySelectorAll("[data-crit]").forEach(i=>d.crit[+i.dataset.crit].n=i.value.trim());
+    document.querySelectorAll("[data-w]").forEach(s=>d.crit[+s.dataset.w].w=+s.value);
+    d.sunk=+$("#sunk").value; const sn=$("#sunkNote"); if(sn) d.sunkNote=sn.value.trim();
+    save();
+  };
+  document.querySelectorAll("#app input, #app select").forEach(el=>el.addEventListener("change",sync));
+  $("#sunk").onchange=()=>{ sync(); render(); };
+  const ao=$("#addOpt"); if(ao) ao.onclick=()=>{ sync(); d.opts.push(""); if(d.probs.length<d.opts.length) d.probs.push(50); save(); render(); };
+  const ac=$("#addCrit"); if(ac) ac.onclick=()=>{ sync(); d.crit.push({n:"",w:2}); save(); render(); };
+  document.querySelectorAll("[data-delopt]").forEach(b=>b.onclick=()=>{ sync(); const i=+b.dataset.delopt; d.opts.splice(i,1); d.probs.splice(i,1); if(d.sunk===i) d.sunk=-1; else if(d.sunk>i) d.sunk--; save(); render(); });
+  document.querySelectorAll("[data-delcrit]").forEach(b=>b.onclick=()=>{ sync(); d.crit.splice(+b.dataset.delcrit,1); save(); render(); });
+  $("#toShare").onclick=()=>{
+    sync();
+    if(!d.q) return toast("Write the decision as a question");
+    if(d.opts.some(o=>!o)) return toast("Give every option a name");
+    if(new Set(d.opts.map(o=>o.toLowerCase())).size!==d.opts.length) return toast("Two options have the same name");
+    if(d.crit.some(c=>!c.n)) return toast("Give every criterion a name");
+    while(d.probs.length<d.opts.length) d.probs.push(50);
+    d.probs=d.probs.slice(0,d.opts.length);
+    const newId=decisionId(d);
+    if(S.votes.length && d.id!==newId){ S.votes=[]; toast("Options changed, so old votes were cleared"); }
+    d.id=newId; go("share");
+  };
+},
+share(){
+  $("#copyLink").onclick=()=>copy(shareLink(),"Voting link copied ✓");
+  $("#voteHere").onclick=()=>{ S.voteMode="local"; go("vote"); };
+},
+vote(){
+  document.querySelectorAll("[data-s]").forEach(r=>r.oninput=()=>{ document.getElementById("o-"+r.dataset.s).textContent=r.value; });
+  const read=()=>S.d.opts.map((_,oi)=>S.d.crit.map((_,ci)=>+document.querySelector(`[data-s="${oi}-${ci}"]`).value));
+  const av=$("#addVote"); if(av) av.onclick=()=>{ S.votes.push(read()); save(); toast("Vote saved and hidden 🙈 Pass the phone on"); go("share"); };
+  const mc=$("#makeCode"); if(mc) mc.onclick=()=>{ S.lastCode="FD-"+b64e({i:S.d.id,v:read()}); save(); go("votecode"); };
+},
+votecode(){ $("#copyCode").onclick=()=>copy(S.lastCode,"Vote code copied ✓"); },
+results(){
+  $("#aiDA").onclick=()=>{ window.open("https://claude.ai/new?q="+encodeURIComponent(aiPrompt()),"_blank","noopener"); };
+  $("#aiCopy").onclick=()=>copy(aiPrompt(),"AI prompt copied ✓");
+},
+card(){
+  ["owner","next","by","review"].forEach(k=>{ const el=document.getElementById(k); el.addEventListener("input",()=>{ S.card[k]=el.value; save(); $("#cardText").textContent=cardText(); }); });
+  $("#copyCard").onclick=()=>copy(cardText(),"Decision card copied ✓ Paste it in the team chat");
+  $("#newDecision").onclick=newDecision;
+}
+};
+
+/* Vote codes pasted on the "share" screen */
+function addCodesUI(){
+  if(S.view!=="share") return;
+  const sec=document.createElement("section"); sec.className="card";
+  sec.innerHTML=`<h3>📥 Paste vote codes from your team</h3><p class="muted">One or more codes, each starting with FD-.</p><textarea id="codes" placeholder="FD-..."></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="addCodes" type="button">Add these votes</button></div>`;
+  $("#app").insertBefore(sec, $("#app").lastElementChild);
+  $("#addCodes").onclick=()=>{
+    const found=($("#codes").value.match(/FD-[A-Za-z0-9_-]+/g)||[]);
+    let ok=0, bad=0, dup=0;
+    S.codes=S.codes||[];
+    found.forEach(code=>{
+      if(S.codes.includes(code)){ dup++; return; }
+      try{ const x=b64d(code.slice(3));
+        const valid = x.i===S.d.id && Array.isArray(x.v) && x.v.length===S.d.opts.length && x.v.every(row=>Array.isArray(row)&&row.length===S.d.crit.length&&row.every(n=>Number.isInteger(n)&&n>=1&&n<=5));
+        if(valid){ S.votes.push(x.v); S.codes.push(code); ok++; } else bad++;
+      }catch(e){ bad++; }
+    });
+    save(); render();
+    toast(found.length? `${ok} added${dup?` · ${dup} already added`:""}${bad?` · ${bad} not for this decision`:""}` : "No vote codes found");
+  };
+}
+const _render=render;
+render=function(){ _render(); addCodesUI(); };
+
+/* Opening a shared voting link */
+function openFromHash(){
+  const m=location.hash.match(/^#d=([A-Za-z0-9_-]+)/);
+  if(!m) return false;
+  try{
+    const d=b64d(m[1]);
+    if(!d || !Array.isArray(d.opts) || !Array.isArray(d.crit) || d.opts.length<2 || d.crit.length<1) throw 0;
+    const mine = S.d && S.d.id===d.id;
+    if(!mine){ S.d=d; S.votes=[]; S.codes=[]; }
+    S.voteMode = mine ? "local" : "remote";
+    history.replaceState(null,"",location.pathname);
+    go(mine ? "share" : "vote");
+    return true;
+  }catch(e){ toast("This voting link is broken"); history.replaceState(null,"",location.pathname); return false; }
+}
+$("#homeBtn").onclick=()=>go("home");
+if(!openFromHash()){
+  if(S.view!=="home" && !S.d) S.view="home";
+  if(S.view==="vote" && S.voteMode!=="local" && S.voteMode!=="remote") S.view="share";
+  render();
+}
+</script>
+</body>
+</html>
