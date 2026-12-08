@@ -11,7 +11,7 @@
 :root,[data-theme=light]{
   --bg1:#dcd8da; --bg2:#cfc6c0; --bg3:#e8e1d8;
   --glass:rgba(255,255,255,.58); --glass2:rgba(255,255,255,.78); --glass-line:rgba(255,255,255,.75);
-  --ink:#2a2622; --muted:#857d75; --line:rgba(60,50,40,.12);
+  --ink:#2a2622; --muted:#675f57; --line:rgba(60,50,40,.12);
   --pill:#35312d; --pill-ink:#fff; --accent:#c9ae86; --accent-ink:#231f1b; --yellow:#f2e49d; --track:rgba(60,50,40,.10);
   --ok:#5d8a63; --ok-soft:rgba(140,190,140,.22); --warn:#b98a2e; --warn-soft:rgba(242,214,140,.35); --bad:#b25a4f; --bad-soft:rgba(230,150,140,.25); --info-soft:rgba(255,255,255,.55);
   --shadow:0 10px 30px rgba(70,55,40,.12);
@@ -29,7 +29,7 @@ html,body{margin:0}
 body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
   background:radial-gradient(120% 70% at 80% 0%,var(--bg3),transparent 60%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3,td,th,.lbl,.srow span,.code,.msg p{overflow-wrap:anywhere}
+h1,h2,h3,.lbl,.srow span,.code,.msg p{overflow-wrap:anywhere}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 120px}
 /* header */
 header.top{position:sticky;top:0;z-index:5;padding:12px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -55,9 +55,11 @@ p{margin:.4em 0 .8em}
 .steplabel{font-size:.8rem;color:var(--muted);margin-bottom:4px}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:26px 22px}
-.hero .orb{position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yellow),var(--accent) 55%,transparent 72%);opacity:.55;filter:blur(2px);pointer-events:none}
+.hero>*:not(.orb){position:relative}
+.hero .orb{position:absolute;right:-90px;top:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yellow),var(--accent) 55%,transparent 72%);opacity:.55;filter:blur(2px);pointer-events:none}
 .stat{display:flex;gap:14px;align-items:center;background:var(--info-soft);border:1px solid var(--glass-line);border-radius:22px;padding:14px 16px;margin:12px 0}
-.stat b{font-size:2rem;font-weight:300;letter-spacing:-.03em;min-width:72px}
+.stat>b{font-size:2rem;font-weight:300;letter-spacing:-.03em;min-width:72px}
+.stat span b{font-size:inherit;font-weight:600}
 .quote{border-left:3px solid var(--accent);padding:4px 12px;margin:12px 0;font-style:italic}
 .quote small{display:block;font-style:normal;color:var(--muted);margin-top:4px}
 /* buttons */
@@ -70,13 +72,14 @@ p{margin:.4em 0 .8em}
 .btn.glass{background:var(--glass2);color:var(--ink);border:1px solid var(--glass-line)}
 .btn.plain{justify-content:center;padding:10px 20px}
 .btn.small{min-height:44px;padding:8px 16px;font-size:.9rem;justify-content:center}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]{opacity:1;background:var(--track);color:var(--muted);cursor:not-allowed}
+.btn[disabled] .arr{background:transparent;border:1px solid var(--line);color:var(--muted)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>.btn{flex:1 1 200px}
 /* chips (theory) */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.theory{display:inline-flex;align-items:center;gap:6px;background:var(--info-soft);border:1px solid var(--line);font-weight:500;font-size:.8rem;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.theory{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:#2a2622;border:0;font-weight:500;font-size:.8rem;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .theory[aria-expanded=true]{background:var(--pill);color:var(--pill-ink)}
 .theory-box{background:var(--info-soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:.88rem;margin:4px 0 10px;display:none}
 .theory-box.open{display:block}
@@ -111,7 +114,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .donut-center{position:absolute;text-align:center;max-width:150px}
 .donut-center .eyebrow{display:block}
 .donut-center b{display:block;font-size:1.25rem;font-weight:500;line-height:1.2}
-.donut-center span{font-size:1.6rem;font-weight:300}
+.donut-center>span:last-child{font-size:1.6rem;font-weight:300}
+.donut-center .eyebrow{font-size:.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em}
 .trio{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;text-align:center;margin:10px 0 4px}
 .trio .big{font-size:2.4rem;font-weight:300;letter-spacing:-.03em;line-height:1}
 .trio .mid{font-size:1.1rem}
@@ -127,8 +131,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .scrollhint{font-size:.78rem;color:var(--muted);margin:6px 0 0}
 table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:460px}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--glass2);min-width:96px;overflow-wrap:normal;word-break:normal}
-th{color:var(--muted);font-weight:500;font-size:.78rem}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#f4f1ee;min-width:96px;white-space:normal}
+[data-theme=dark] th:first-child,[data-theme=dark] td:first-child{background:#38322c}
+th{color:var(--muted);font-weight:500;font-size:.78rem;min-width:60px}
+td{white-space:nowrap}
 td.hi{background:var(--ok-soft);font-weight:600} td.lo{background:var(--bad-soft)}
 tr.win td:first-child{font-weight:700}
 .decision-card{background:var(--glass2);border:1px solid var(--accent);border-radius:26px;padding:18px;white-space:pre-wrap;font-size:.95rem}
@@ -172,9 +178,9 @@ tr.win td:first-child{font-weight:700}
 .dock .ttl{flex:1;min-width:0;padding:0 6px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock .count{width:46px;height:46px;border-radius:50%;border:1px solid var(--muted);display:grid;place-items:center;font-size:.9rem;flex:none}
 .dock .chatb{background:var(--pill);color:var(--pill-ink);border:0}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-140px);background:var(--pill);color:var(--pill-ink);padding:12px 18px;border-radius:999px;font-weight:500;transition:transform .25s;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(200px);background:var(--pill);color:var(--pill-ink);padding:12px 18px;border-radius:999px;font-weight:500;transition:transform .25s;z-index:9;max-width:90vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
-footer{color:var(--muted);font-size:.76rem;text-align:center;padding:4px 16px 110px}
+footer{color:var(--ink);opacity:.72;font-size:.76rem;text-align:center;padding:4px 16px 110px}
 @media (max-width:420px){ h1{font-size:1.75rem} .models{grid-template-columns:1fr} .card{padding:18px;border-radius:26px} .trio .big{font-size:2rem} }
 </style>
 </head>
@@ -245,7 +251,16 @@ const DEMO_CHAT = [
 let S = load() || fresh();
 function fresh(){ return {view:"home", d:null, votes:[], codes:[], tri:{rule:null,big:null}, card:{owner:"",next:"",by:"",review:""}, voteMode:"local", chat:[], me:"", backup:null, lastCode:"", prev:"home"}; }
 function save(){ try{ localStorage.setItem("fairdecide2", JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const s=JSON.parse(localStorage.getItem("fairdecide2")); return s && typeof s==="object" ? Object.assign(fresh(), s) : null; }catch(e){ return null; } }
+function load(){ try{
+  const s=JSON.parse(localStorage.getItem("fairdecide2")); if(!s||typeof s!=="object") return null;
+  const f=fresh(), o=Object.assign(f,s);
+  o.d=s.d?sanitizeDecision(s.d):null; if(o.d) o.d.id=decisionId(o.d);
+  ["votes","codes","chat"].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
+  o.chat=o.chat.filter(m=>m&&typeof m==="object").map(m=>({who:String(m.who||"?"),tag:String(m.tag||"comment"),text:String(m.text||"")}));
+  if(!o.tri||typeof o.tri!=="object") o.tri={rule:null,big:null};
+  if(!o.card||typeof o.card!=="object") o.card=fresh().card;
+  ["me","lastCode","view","prev","voteMode"].forEach(k=>{ if(typeof o[k]!=="string") o[k]=f[k]||""; });
+  return o; }catch(e){ return null; } }
 
 /* theme */
 function setTheme(t){ document.documentElement.dataset.theme=t; try{localStorage.setItem("fd-theme",t);}catch(e){} $("#themeBtn").textContent = t==="dark"?"☀":"☾"; document.querySelector('meta[name=theme-color]').content = t==="dark"?"#141210":"#d8d3d1"; }
@@ -258,11 +273,11 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 function b64e(obj){ const bytes=new TextEncoder().encode(JSON.stringify(obj)); let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function b64d(str){ str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; const bin=atob(str); const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); }
 function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-function decisionId(d){ return hashStr(JSON.stringify([d.q,d.opts,d.crit.map(c=>[c.n,c.w]),d.cert,d.probs,d.sunk])); }
+function decisionId(d){ return hashStr(JSON.stringify([d.opts,d.crit.map(c=>[c.n,c.w]),d.cert,d.probs,d.sunk])); }
 function rnd(){ return Math.random().toString(36).slice(2,8); }
 async function copy(text,msg){
   try{ await navigator.clipboard.writeText(text); toast(msg||"Copied ✓"); }
-  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast(msg||"Copied ✓");}catch(_){ toast("Copy failed: select the text and copy it"); } ta.remove(); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:-9999px;font-size:16px"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,1e9); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} toast(ok?(msg||"Copied ✓"):"Copy failed: select the text and copy it"); ta.remove(); }
 }
 function chips(...keys){ return `<div class="chips">${keys.map(k=>`<button type="button" class="theory" data-theory="${k}" aria-expanded="false">📘 ${esc(MODELS[k].t)}</button>`).join("")}</div>${keys.map(k=>`<div class="theory-box" id="tb-${k}">${esc(MODELS[k].d)}</div>`).join("")}`; }
 function stepsBar(n,label){ let h='<div class="steps" aria-hidden="true">'; for(let i=1;i<=6;i++) h+=`<div class="s ${i<=n?"on":""}"></div>`; return h+`</div><div class="steplabel">Step ${n} of 6 · ${esc(label)}</div>`; }
@@ -271,13 +286,23 @@ function go(view){ if(S.view!=="chat") S.prev=S.view; S.view=view; save(); rende
 function shareLink(){ return location.origin + location.pathname + "#d=" + b64e(S.d); }
 function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
 function votesValid(){ const d=S.d; return d && Array.isArray(S.votes) && S.votes.every(v=>Array.isArray(v)&&v.length===d.opts.length&&v.every(r=>Array.isArray(r)&&r.length===d.crit.length)); }
+function sanitizeDecision(d){
+  if(!d||typeof d!=="object") return null;
+  const str=(x,n)=>String(x==null?"":x).slice(0,n);
+  const opts=(Array.isArray(d.opts)?d.opts:[]).slice(0,4).map(o=>str(o,40));
+  const crit=(Array.isArray(d.crit)?d.crit:[]).slice(0,5).map(c=>({n:str(c&&c.n,30),w:[1,2,3].includes(+(c&&c.w))?+c.w:2}));
+  const probs=opts.map((_,i)=>{ const x=Math.round(+((d.probs||[])[i])); return Number.isFinite(x)?Math.min(90,Math.max(10,x)):50; });
+  const sunk=Number.isInteger(+d.sunk)&&+d.sunk>=0&&+d.sunk<opts.length?+d.sunk:-1;
+  return {q:str(d.q,120),opts,crit,probs,cert:["certain","risk","uncertain"].includes(d.cert)?d.cert:"risk",sunk,sunkNote:str(d.sunkNote,120),
+    members:Array.isArray(d.members)?d.members.slice(0,12).map(m=>str(m,30)):[],demo:!!d.demo};
+}
 function decisionReady(d){ return d && d.q && d.opts.length>=2 && d.opts.every(Boolean) && d.crit.length>=1 && d.crit.every(c=>c.n); }
 
 /* ===================== Maths: the decision matrix ===================== */
 function compute(d,votes){
-  const nO=d.opts.length, nC=d.crit.length, wSum=d.crit.reduce((a,c)=>a+c.w,0)||1;
+  const nO=d.opts.length, nC=d.crit.length, wSum=d.crit.reduce((a,c)=>a+(+c.w||0),0)||1;
   const useEV=d.cert==="risk";
-  const p=o=>useEV?(d.probs[o]||50)/100:1;
+  const p=o=>useEV?(Number.isFinite(+d.probs[o])?+d.probs[o]:50)/100:1;
   const avg=[...Array(nO)].map((_,o)=>[...Array(nC)].map((_,c)=>votes.reduce((a,v)=>a+v[o][c],0)/votes.length));
   const perVoter=votes.map(v=>v.map((row,o)=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum*p(o)));
   const total=avg.map(row=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum);
@@ -299,7 +324,7 @@ function compute(d,votes){
 }
 function strengths(d,r,w){ return d.crit.map((_,ci)=>ci).filter(ci=>d.opts.every((_,k)=>k===w||r.avg[w][ci]>r.avg[k][ci]+0.05)); }
 // where the winner is clearly behind another option (or -1)
-function weakness(d,r,w){ let best=-1,gap=0.05; d.crit.forEach((_,ci)=>{ const other=Math.max(...d.opts.map((_,k)=>k===w?-Infinity:r.avg[k][ci])); const g=other-r.avg[w][ci]; if(g>gap){gap=g;best=ci;} }); return best; }
+function weakness(d,r,w){ let best=-1,by=-1,gap=0.05; d.crit.forEach((_,ci)=>{ d.opts.forEach((_,k)=>{ if(k===w) return; const g=r.avg[k][ci]-r.avg[w][ci]; if(g>gap){gap=g;best=ci;by=k;} }); }); return best<0?-1:{ci:best,by}; }
 
 /* ===================== Views ===================== */
 const VIEWS={
@@ -316,7 +341,9 @@ home(){
       <button class="btn" id="startBtn" type="button">${arrow("Start a decision")}</button>
       <button class="btn dark" id="demoBtn" type="button">${arrow("Try the demo team")}</button>
     </div>
-    ${S.d&&!S.d.demo&&S.d.q?`<p style="margin:12px 0 0"><button class="btn glass small" id="resumeBtn" type="button">↩ Continue: “${esc(S.d.q)}”</button></p>`:""}
+    ${S.backup?`<p style="margin:12px 0 0"><button class="btn glass small" id="restoreHome" type="button">↩ Back to my own decision</button></p>`:""}
+    ${S.voteMode==="remote"&&S.d?`<p style="margin:12px 0 0"><button class="btn glass small" id="voteAgain" type="button">🗳️ Open the vote: “${esc(S.d.q)}”</button></p>`:""}
+    ${S.voteMode!=="remote"&&S.d&&!S.d.demo&&S.d.q?`<p style="margin:12px 0 0"><button class="btn glass small" id="resumeBtn" type="button">↩ Continue: “${esc(S.d.q)}”</button></p>`:""}
   </section>
   <section class="card">
     <h3>How it works</h3>
@@ -460,15 +487,15 @@ results(){
   const maxKey=Math.max(...r.key,0.0001);
   const pct=Math.round(r.total[w]/5*100);
   const C=2*Math.PI*70, dash=C*pct/100;
-  const weak=weakness(d,r,w), strong=strengths(d,r,w);
+  const weak=weakness(d,r,w);
   const runnerBetter=ru==null?[]:d.crit.map((_,ci)=>ci).filter(ci=>r.avg[ru][ci]>r.avg[w][ci]+0.2);
   const contested=r.critSd.indexOf(Math.max(...r.critSd));
   const risks=[];
-  if(weak>=0) risks.push(`${esc(d.opts[w])} is behind on <b>${esc(d.crit[weak].n)}</b> (${fmt(r.avg[w][weak])}/5). What happens if this goes wrong?`);
+  if(weak!==-1) risks.push(`${esc(d.opts[w])} is behind ${esc(d.opts[weak.by])} on <b>${esc(d.crit[weak.ci].n)}</b> (${fmt(r.avg[w][weak.ci])} vs ${fmt(r.avg[weak.by][weak.ci])}). What happens if this goes wrong?`);
   else risks.push(`${esc(d.opts[w])} has no clear weak spot in the scores. What could go wrong that our criteria don't measure?`);
   if(runnerBetter.length) risks.push(`${esc(d.opts[ru])} beats it on <b>${runnerBetter.map(ci=>esc(d.crit[ci].n)).join(", ")}</b>. Are we sure those matter less?`);
   if(r.critSd[contested]>=0.75) risks.push(`The team disagrees most about <b>${esc(d.crit[contested].n)}</b>. Ask the people who scored it lowest why.`);
-  if(r.useEV) risks.push(`We guessed a ${d.probs[w]}% chance of success. What evidence is that based on?`);
+  if(r.useEV) risks.push(`We guessed a ${esc(d.probs[w])}% chance of success. What evidence is that based on?`);
   if(d.cert==="uncertain") risks.push(`Nobody can predict this well. What is the smallest test that would tell us more?`);
   const hasSunk=d.sunk>=0, sunkWin=d.sunk===w;
   return `${stepsBar(5,"Results and warnings")}
@@ -489,8 +516,8 @@ results(){
     </div>
     ${r.order.map((o,i)=>`<div class="rank ${i===0?"win":""}"><span class="n">${i===0?"🏆":"#"+(i+1)}</span><div><div class="lbl">${esc(d.opts[o])} <small class="muted">· ${r.firstCount[o]} of ${S.votes.length} ranked it first</small></div><div class="bar"><i style="width:${Math.max(4,r.key[o]/maxKey*100)}%"></i></div></div><span class="v">${fmt(r.key[o])}</span></div>`).join("")}
     <div class="tablewrap"><table>
-      <thead><tr><th>Option</th><th>Score /5</th>${r.useEV?"<th>Chance</th><th>Exp. value</th>":""}${d.crit.map(c=>`<th>${esc(c.n)} ×${c.w}</th>`).join("")}</tr></thead>
-      <tbody>${d.opts.map((o,oi)=>`<tr class="${oi===w?"win":""}"><td>${esc(o)}</td><td><b>${fmt(r.total[oi])}</b></td>${r.useEV?`<td>${d.probs[oi]}%</td><td><b>${fmt(r.ev[oi])}</b></td>`:""}${d.crit.map((c,ci)=>{ const col=d.opts.map((_,k)=>r.avg[k][ci]); const mx=Math.max(...col), mn=Math.min(...col); const hi=mx>mn&&r.avg[oi][ci]===mx, lo=mx>mn&&r.avg[oi][ci]===mn; return `<td class="${hi?"hi":lo?"lo":""}">${fmt(r.avg[oi][ci])}</td>`; }).join("")}</tr>`).join("")}</tbody>
+      <thead><tr><th>Option</th><th>Score /5</th>${r.useEV?"<th>Chance</th><th>Exp. value</th>":""}${d.crit.map(c=>`<th>${esc(c.n)} ×${esc(c.w)}</th>`).join("")}</tr></thead>
+      <tbody>${d.opts.map((o,oi)=>`<tr class="${oi===w?"win":""}"><td>${esc(o)}</td><td><b>${fmt(r.total[oi])}</b></td>${r.useEV?`<td>${esc(d.probs[oi])}%</td><td><b>${fmt(r.ev[oi])}</b></td>`:""}${d.crit.map((c,ci)=>{ const col=d.opts.map((_,k)=>r.avg[k][ci]); const mx=Math.max(...col), mn=Math.min(...col); const hi=mx>mn&&r.avg[oi][ci]===mx, lo=mx>mn&&r.avg[oi][ci]===mn; return `<td class="${hi?"hi":lo?"lo":""}">${fmt(r.avg[oi][ci])}</td>`; }).join("")}</tr>`).join("")}</tbody>
     </table></div>
     <p class="scrollhint">${d.crit.length>1?"← Swipe the table to see every criterion →":""}</p>
   </section>
@@ -571,7 +598,7 @@ function iconOf(name){ const m=String(name).match(/\p{Extended_Pictographic}|[\u
 function chatStats(){
   const names=[...new Set([...(S.d&&S.d.members||[]), ...S.chat.map(m=>m.who)])].filter(Boolean);
   const total=S.chat.length;
-  const members=names.map(n=>{ const k=S.chat.filter(m=>m.who===n).length; return {name:n.replace(/\s*(\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2})\s*/gu,"").trim()||n, full:n, icon:iconOf(n), n:k, share:total?k/total:0}; });
+  const members=names.map(n=>{ const k=S.chat.filter(m=>m.who===n).length; return {name:n.replace(/\s*(\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2})\s*/gu,"").trim()||n, icon:iconOf(n), n:k, share:total?k/total:0}; });
   return {members,total,against:S.chat.filter(m=>m.tag==="against"||m.tag==="devil").length};
 }
 
@@ -585,7 +612,7 @@ function cardText(){
   L.push("");
   L.push(`WHY: ${S.votes.length} people scored in secret. ${d.opts[w]} got the best ${r.useEV?"expected value":"score"} (${fmt(r.key[w])}). ${r.firstCount[w]} of ${S.votes.length} put it first.`);
   if(strong.length) L.push(`It is strongest on: ${strong.map(ci=>d.crit[ci].n).join(", ")}.`);
-  if(weak>=0) L.push(`RISK WE ACCEPT: ${d.opts[ru]} is better on ${d.crit[weak].n}.`);
+  if(weak!==-1) L.push(`RISK WE ACCEPT: ${d.opts[weak.by]} is better on ${d.crit[weak.ci].n}.`);
   if(r.tie) L.push(`NOTE: it was a tie with ${d.opts[ru]}. We talked and chose ${d.opts[w]}.`);
   if(d.cert==="risk"&&ru!=null) L.push(`PLAN B: ${d.opts[ru]}, if this does not work.`);
   if(d.cert==="uncertain") L.push(`THIS IS A TEST: we try it small first and decide again on the review date.`);
@@ -615,7 +642,7 @@ function render(){
   if(["results","card"].includes(v) && (!decisionReady(S.d) || !votesValid() || S.votes.length<2)) v=decisionReady(S.d)?"share":"setup";
   if(v==="votecode" && !S.lastCode) v="home";
   S.view=v;
-  $("#app").innerHTML=VIEWS[v]();
+  try{ $("#app").innerHTML=VIEWS[v](); }catch(e){ console.error(e); v="home"; S.view="home"; $("#app").innerHTML=VIEWS.home(); }
   const dock=$("#dock");
   dock.classList.toggle("hidden", v==="home");
   $("#dockTitle").textContent=DOCK_TITLES[v]||"";
@@ -643,6 +670,8 @@ home(){
     S.card={owner:"Marketing lead (Vilnius)",next:"Run a 2-week test campaign in the winning country",by:"",review:""};
     go("results"); toast("Demo: 5 people from 5 countries have voted");
   };
+  const rh=$("#restoreHome"); if(rh) rh.onclick=()=>{ Object.assign(S,S.backup); S.backup=null; S.lastCode=""; go(S.view||"home"); };
+  const va=$("#voteAgain"); if(va) va.onclick=()=>go(S.lastCode&&S.voted===S.d.id?"votecode":"vote");
   const r=$("#resumeBtn"); if(r) r.onclick=()=>go(S.prev&&S.prev!=="home"&&S.prev!=="chat"?S.prev:"setup");
 },
 type(){
@@ -679,7 +708,7 @@ setup(){
 },
 share(){
   $("#copyLink").onclick=()=>copy(shareLink(),"Voting link copied ✓");
-  $("#voteHere").onclick=()=>{ S.voteMode="local"; go("vote"); };
+  $("#voteHere").onclick=()=>{ if(S.voteMode!=="remote") S.voteMode="local"; go("vote"); };
   $("#toResults").onclick=()=>{ if(S.votes.length>=2) go("results"); };
   $("#addCodes").onclick=()=>{
     const found=($("#codes").value.match(/FD-[A-Za-z0-9_-]+/g)||[]);
@@ -729,7 +758,7 @@ chat(){
     $("#msgIn").focus();
   };
   $("#sendBtn").onclick=send;
-  $("#msgIn").addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
+  $("#msgIn").addEventListener("keydown",e=>{ if(e.key==="Enter" && !e.isComposing) send(); });
   $("#copyChat").onclick=()=>copy(S.chat.map(m=>`${m.who} [${m.tag}]: ${m.text}`).join("\n")||"(no messages)","Discussion copied ✓");
   $("#backFromChat").onclick=()=>go(S.prev&&S.prev!=="chat"?S.prev:"home");
 }
@@ -747,12 +776,12 @@ function openFromHash(){
   if(!m) return false;
   history.replaceState(null,"",location.pathname);
   let d;
-  try{ d=b64d(m[1]); if(!decisionReady(d)||!Array.isArray(d.probs)) throw 0; }
+  try{ d=sanitizeDecision(b64d(m[1])); if(!decisionReady(d)) throw 0; }
   catch(e){ toast("This voting link is broken"); return false; }
   d.id=decisionId(d);
   if(S.d && S.d.id===d.id && S.voteMode!=="remote"){ go("share"); return true; }      // my own decision
   if(S.voted===d.id && S.lastCode){ go("votecode"); return true; }                    // I already voted
-  if(S.d && S.voteMode!=="remote" && decisionReady(S.d)){                             // keep my own decision safe
+  if(S.d && S.voteMode!=="remote"){                             // keep my own decision safe
     const {view,d:od,votes,codes,tri,card,chat,prev}=S; S.backup={view,d:od,votes,codes,tri,card,chat,prev,voteMode:"local"};
   }
   S.d=d; S.votes=[]; S.codes=[]; S.chat=[]; S.voteMode="remote"; S.lastCode="";
@@ -763,7 +792,7 @@ $("#homeBtn").onclick=()=>go("home");
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("#chatTop").onclick=openChat;
 $("#dockChat").onclick=openChat;
-$("#dockBack").onclick=()=>go(S.view==="chat"?(S.prev||"home"):(BACK[S.view]||"home"));
+$("#dockBack").onclick=()=>go(S.view==="chat"?(S.prev||"home"):(S.voteMode==="remote"&&S.view==="vote")?"home":(BACK[S.view]||"home"));
 window.addEventListener("hashchange",openFromHash);
 setTheme((()=>{ try{ return localStorage.getItem("fd-theme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }catch(e){ return "light"; } })());
 if(!openFromHash()) render();
