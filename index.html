@@ -752,7 +752,7 @@ function quizList(){ const L=[]; S.d.crit.forEach((_,ci)=>S.d.opts.forEach((_,oi
 function nextFrom(v){ go(FLOW[FLOW.indexOf(v)+1]); }
 const B={
 home(){
-  $("#startBtn").onclick=()=>newDecision();
+  $("#startBtn").onclick=()=>{ RL.pr=null; saveRL(); newDecision(); };
   $("#mkPriv").onclick=()=>{ NEWROOM=true; go("chat"); };
   $("#mkPub").onclick=()=>{ NEWROOM=false; go("chat"); };
   $("#demoBtn").onclick=()=>{ S.d=sanitizeDecision(DEMO); S.d.demo=true; S.d.id=decisionId(S.d); Object.assign(S,{votes:JSON.parse(JSON.stringify(DEMO_VOTES)),codes:[],voteMode:"local",backup:null,rooms:cleanRooms(JSON.parse(JSON.stringify(DEMO_ROOMS))),room:0,me:"",card:{owner:"Ana, marketing (Vilnius)",next:"Run a 2-week test campaign",by:"",review:""}}); go("results"); toast("Demo: 5 people from 5 countries voted"); };
@@ -793,9 +793,8 @@ sure(){
 share(){
   $("#voteHere").onclick=()=>{ if(S.voteMode!=="remote") S.voteMode="local"; QZ={i:0,a:[]}; go("vote"); };
   $("#copyLink").onclick=()=>copy(shareLink(),"Voting link copied ✓ Send it to your team");
-  const pp=$("#postPoll"); if(pp) pp.onclick=()=>{ const R=room(), {demo,id,...d}=S.d, mid=rnd()+rnd(), text="New vote: "+S.d.q;
-    R.chat.push({who:S.me||"Organiser",tag:"comment",text,like:0,mid,poll:d}); save();
-    relaySend(R.key,{t:"msg",who:S.me||"Organiser",tag:"comment",text,mid,poll:d}).then(ok=>toast(ok?"📣 Vote posted in “"+R.name+"” · votes will arrive here":"No connection · send the voting link instead")); };
+  const pp=$("#postPoll"); if(pp) pp.onclick=()=>postPoll(room());
+  if(RL.pr&&S.voteMode!=="remote"&&S.d&&ready(S.d)&&!S.d.demo&&RL.pr.id!==S.d.id){ const R=S.rooms.find(r=>r.key===RL.pr.k&&r.joined); if(R&&isLive(R)) postPoll(R); }
   $("#toResults").onclick=()=>{ if(S.votes.length>=2) go("results"); };
   $("#addCodes").onclick=()=>{
     const found=$("#codes").value.match(/FD-[A-Za-z0-9_-]+/g)||[]; let ok=0,bad=0,dup=0;
@@ -864,10 +863,10 @@ chat(){
     copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"✅ Approved · approval link copied, send it to "+nameOf(n)); });
   $$("[data-decline]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.decline,1)[0], rid=RL.rids[R.key+"|"+n]; if(rid) relaySend(R.key,{t:"no",id:rid}); save(); render(); toast("Request from "+nameOf(n)+" declined"); });
   const ci=$("#copyInvite"); if(ci) ci.onclick=()=>{ const R=room(); if(R.priv){ copy(`Join my private room “${R.name}” on FairDecide: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"Invite link copied ✓ Send it to your teammate"); } else copy(`Join our FairDecide room “${R.name}”: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser",p:1})}`,"Invite link copied ✓ Anyone with it can join"); };
-  $("#roomVote").onclick=()=>{ if(S.d&&ready(S.d)&&!S.d.demo&&S.voteMode!=="remote") go("share"); else { newDecision(true); toast("Set up the vote · then share it with the room"); } };
+  $("#roomVote").onclick=()=>{ if(S.d&&ready(S.d)&&!S.d.demo&&S.voteMode!=="remote") go("share"); else { const R=room(); newDecision(true); RL.pr=isLive(R)?{k:R.key,id:""}:null; saveRL(); toast(isLive(R)?"Set up the vote · it will be posted in “"+R.name+"” automatically":"Set up the vote"); } };
   if(NEWROOM!==null){ const p=NEWROOM; NEWROOM=null; $("#newRoomBtn").click(); const pb=$(`[data-priv="${p?1:0}"]`); if(pb) pb.click(); }
   $$("[data-poll]").forEach(b=>b.onclick=()=>{ const R=room(), m=R.chat[+b.dataset.poll]; let d=null; try{ d=sanitizeDecision(m.poll); }catch(e){}
-    if(!d||!ready(d)) return toast("This vote is broken"); if(R.owner){ toast("You started this vote · votes arrive on the Voting screen"); if(S.d&&S.d.q===d.q) go("share"); return; }
+    if(!d||!ready(d)) return toast("This vote is broken"); d.id=decisionId(d); if(S.d&&S.d.id===d.id&&S.voteMode!=="remote"){ toast("You started this vote · votes arrive here"); go("share"); return; }
     d.id=decisionId(d); RL.vr={k:R.key,i:d.id}; saveRL(); openDecision(d); });
   $$("[data-tag]").forEach(b=>b.onclick=()=>{ tag=b.dataset.tag; $$("[data-tag]").forEach(x=>x.classList.toggle("sel",x===b)); });
   $$("[data-like]").forEach(b=>b.ondblclick=()=>{ const m=room().chat[+b.dataset.like]; m.like=(m.like||0)+1; save(); render(); });
@@ -883,9 +882,9 @@ chat(){
 };
 
 /* ============ Notifications ============ */
-function notify(text,k,who){
+function notify(text,k,who,title){
   S.notes.push({t:text,k,who,read:false}); save();
-  const box=$("#notes"), el=document.createElement("div"); el.className="note"; el.innerHTML=`<span style="font-size:1.4rem">🔔</span><div style="flex:1"><b>New join request</b><span class="small-t">${esc(text)}</span></div><button class="btn small" type="button">Review</button>`;
+  const box=$("#notes"), el=document.createElement("div"); el.className="note"; el.innerHTML=`<span style="font-size:1.4rem">🔔</span><div style="flex:1"><b>${esc(title||"New join request")}</b><span class="small-t">${esc(text)}</span></div><button class="btn small" type="button">${title?"Open":"Review"}</button>`;
   el.querySelector("button").onclick=()=>{ el.remove(); openRequests(k); }; box.appendChild(el); setTimeout(()=>el.remove(),8000);
   try{ if("Notification" in window&&Notification.permission==="granted") new Notification("FairDecide",{body:text,icon:"icon.svg"}); }catch(e){}
   try{ navigator.vibrate&&navigator.vibrate([30,60,30]); }catch(e){}
@@ -925,6 +924,12 @@ function joinRoom(k,name,host,priv){
   S.waiting=null; save(); go("chat"); toast("🎉 You're in! "+nameOf(host||"The organiser")+" added you");
 }
 
+function postPoll(R){
+  const {demo,id,...d}=S.d, mid=rnd()+rnd(), text="🗳 New vote: "+S.d.q;
+  RL.pr={k:R.key,id:S.d.id}; saveRL();
+  R.chat.push({who:S.me||"Organiser",tag:"comment",text,like:0,mid,poll:d}); save();
+  relaySend(R.key,{t:"msg",who:S.me||"Organiser",tag:"comment",text,mid,poll:d}).then(ok=>toast(ok?"📣 Vote posted in “"+R.name+"” · everyone there gets a notification":"No connection · send the voting link instead"));
+}
 function addCode(code){
   if(!/^FD-[A-Za-z0-9_-]+$/.test(code)) return "bad"; if(S.codes.includes(code)) return "dup";
   try{ const x=b64d(code.slice(3)); const good=x.i===S.d.id&&Array.isArray(x.v)&&x.v.length===S.d.opts.length&&x.v.every(r=>Array.isArray(r)&&r.length===S.d.crit.length&&r.every(n=>Number.isInteger(n)&&n>=1&&n<=5)); if(good){ S.votes.push(x.v); S.codes.push(code); return "ok"; } }catch(e){}
@@ -943,7 +948,7 @@ async function relayPoll(){
     txt.split("\n").forEach(line=>{ if(!line.trim()) return; let e,m; try{ e=JSON.parse(line); }catch(_){ return; }
       if(e.event!=="message"||!e.id||RL.seen.includes(e.id)) return; RL.seen.push(e.id);
       try{ m=JSON.parse(e.message); }catch(_){ return; } if(!m||typeof m!=="object") return;
-      try{ handleRelay(String(e.topic||"").replace("fairdecide-",""),m); }catch(_){} });
+      try{ handleRelay(String(e.topic||"").replace("fairdecide-",""),m,+e.time||0); }catch(_){} });
     saveRL();
   }catch(e){} relayBusy=false;
 }
@@ -956,15 +961,15 @@ async function fetchDir(){
     if(n) save(); return n;
   }catch(e){ return 0; }
 }
-function handleRelay(k,m){
+function handleRelay(k,m,time){
   if(m.t==="msg"){ const J=S.rooms.find(r=>r.key===k&&r.joined); const mid=String(m.mid||"").slice(0,16); if(!J||!mid||J.chat.some(x=>x.mid===mid)) return;
-    J.chat.push({who:String(m.who||"?").slice(0,30),tag:TAGS[m.tag]?m.tag:"comment",text:String(m.text||"").slice(0,2000),like:0,mid,poll:m.poll&&typeof m.poll==="object"?m.poll:undefined}); save(); if(m.poll&&!(S.view==="chat"&&room()===J)) toast("🗳 New vote in “"+J.name+"” · open the room to vote");
+    J.chat.push({who:String(m.who||"?").slice(0,30),tag:TAGS[m.tag]?m.tag:"comment",text:String(m.text||"").slice(0,2000),like:0,mid,poll:m.poll&&typeof m.poll==="object"?m.poll:undefined}); save(); if(m.poll&&String(m.who||"")!==S.me&&(!time||Date.now()/1000-time<1800)) notify(`${nameOf(String(m.who||"Someone"))} started a vote: “${String(m.text||"").replace("🗳 New vote: ","").slice(0,80)}”`,k,"",`🗳 New vote in “${J.name}”`);
     if(S.view==="chat"&&room()===J){ const mi=$("#msgIn"), v=mi?mi.value:"", f=document.activeElement===mi; render(); const m2=$("#msgIn"); if(m2){ m2.value=v; if(f) m2.focus(); } const ms=$("#msgs"); if(ms&&ms.lastElementChild) ms.lastElementChild.scrollIntoView({block:"nearest"}); }
     return; }
   const R=S.rooms.find(r=>r.key===k&&r.owner), w=S.waiting;
   if(m.t==="req"&&R){ const n=String(m.n||"").trim().slice(0,30); if(!n) return; RL.rids[k+"|"+n]=String(m.id||"").slice(0,16);
     if(!R.requests.includes(n)) R.requests.push(n); save(); if(S.view==="chat") render(); notify(`${nameOf(n)} wants to join “${R.name}”`,k,n); return; }
-  if(m.t==="vote"&&R&&S.d&&S.voteMode!=="remote"){ const r=addCode(String(m.c||"")); if(r==="ok"){ save(); if(["share","results"].includes(S.view)) render(); toast("🗳 New secret vote arrived · "+S.votes.length+" votes"); } return; }
+  if(m.t==="vote"&&S.rooms.some(r=>r.key===k&&r.joined)&&S.d&&S.voteMode!=="remote"){ const r=addCode(String(m.c||"")); if(r==="ok"){ save(); if(["share","results"].includes(S.view)) render(); toast("🗳 New secret vote arrived · "+S.votes.length+" votes"); } return; }
   if(w&&w.k===k&&m.id&&m.id===w.id){
     if(m.t==="no"){ S.waiting=null; save(); go("home"); toast("The organiser declined the request"); return; }
     if(m.t==="ok"){ joinRoom(k,String(m.n||w.n).slice(0,30),String(m.h||w.h).slice(0,30));
