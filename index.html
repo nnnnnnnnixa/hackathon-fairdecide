@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
 <style>
 :root,[data-theme=light]{
-  --bg1:#e2dedc; --bg2:#cfc6bf; --bg3:#efe7dc;
+  --bg1:#cdc9cd; --bg2:#b5afb3; --bg3:#ddd6d0;
   --glass:rgba(255,255,255,.6); --glass2:rgba(255,255,255,.82); --glass-line:rgba(255,255,255,.8);
   --ink:#2a2622; --muted:#655d55; --line:rgba(60,50,40,.13);
   --pill:#35312d; --pill-ink:#fff; --accent:#c9ae86; --accent-ink:#231f1b; --yellow:#f2e49d; --track:rgba(60,50,40,.10);
@@ -65,9 +65,16 @@ p{margin:.35em 0 .8em}
 .progress .s.on::after{content:"";position:absolute;inset:0;background:var(--accent);animation:grow .5s ease both;transform-origin:left}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .steplabel{font-size:.8rem;color:var(--muted);margin-bottom:2px}
-.hero{position:relative;overflow:hidden;padding:30px 22px 24px}
+.hero{position:relative;overflow:hidden;padding:30px 22px 22px;min-height:460px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;border:0;
+  background:radial-gradient(60% 28% at 70% 58%,rgba(255,226,170,.9),transparent 70%),radial-gradient(140% 45% at 50% 108%,#c39468 0%,#d9b58c 45%,transparent 75%),linear-gradient(180deg,#7d8aa3 0%,#a7abb9 30%,#d3c2b0 58%,#e4c49c 74%,#c99a6d 100%)}
+[data-theme=dark] .hero{background:radial-gradient(42% 30% at 50% 22%,rgba(255,214,160,.42),transparent 70%),radial-gradient(90% 40% at 50% 100%,#3a3027,transparent 70%),linear-gradient(180deg,#5a4c3f 0%,#3b3129 45%,#211c18 100%)}
+[data-theme=dark] .hero::before{content:"";position:absolute;left:50%;top:-2px;width:2px;height:50px;background:rgba(255,255,255,.25);transform:translateX(-50%)}
+[data-theme=dark] .hero::after{content:"";position:absolute;left:50%;top:46px;width:92px;height:44px;transform:translateX(-50%);border-radius:92px 92px 8px 8px;background:linear-gradient(180deg,#d8d2c9,#a39a8f);box-shadow:0 30px 60px 10px rgba(255,214,160,.35)}
+.hero h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.18)} .hero .muted,.hero .eyebrow{color:rgba(255,255,255,.88)}
+.hero .btn.glass{background:rgba(45,36,28,.32);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hero .btn:not(.glass){background:#d8bf98;color:#1f1b17}
 .hero>*:not(.orb){position:relative}
-.hero .orb{position:absolute;right:-90px;top:-100px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yellow),var(--accent) 55%,transparent 72%);opacity:.5;animation:float 7s ease-in-out infinite}
+.hero .orb{display:none;position:absolute;right:-90px;top:-100px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yellow),var(--accent) 55%,transparent 72%);opacity:.5;animation:float 7s ease-in-out infinite}
 @keyframes float{50%{transform:translate(-14px,12px)}}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 0}
 .how div{background:var(--glass2);border:1px solid var(--glass-line);border-radius:22px;padding:14px 10px;text-align:center;font-size:.82rem}
@@ -444,6 +451,13 @@ home(){ return `
     ${S.voteMode==="remote"&&S.d?`<p style="margin:12px 0 0"><button class="btn glass small" id="voteAgain" type="button">🗳️ Open the vote: “${esc(S.d.q)}”</button></p>`:""}
     ${S.voteMode!=="remote"&&S.d&&!S.d.demo&&S.d.q?`<p style="margin:12px 0 0"><button class="btn glass small" id="resumeBtn" type="button">↩ Continue: “${esc(S.d.q)}”</button></p>`:""}
   </section>
+  <section class="card">
+    <h3>Team room for discussion and voting</h3>
+    <div style="display:grid;gap:10px;margin-top:10px">
+      <button class="opt" id="mkPriv" type="button"><span class="em">🔒</span><span><b>Create a private room</b><small>Only people you approve can join, talk and vote</small></span><span class="check">→</span></button>
+      <button class="opt" id="mkPub" type="button"><span class="em">🌍</span><span><b>Create a room for everyone</b><small>Anyone in the team can join, talk and vote</small></span><span class="check">→</span></button>
+    </div>
+  </section>
   <section class="how">
     <div><span class="ic">💡</span><b>Add ideas</b><span class="muted">2–4 options</span></div>
     <div><span class="ic">🗳️</span><b>Vote secretly</b><span class="muted">no names</span></div>
@@ -621,7 +635,8 @@ chat(){
   <section class="card">
     <div class="rooms" role="tablist" aria-label="Rooms">${S.rooms.map((x,i)=>!x.joined?"":`<button type="button" role="tab" aria-selected="${i===S.room}" class="room ${i===S.room?"sel":""}" data-room="${i}">${x.priv?"🔒":"🌍"} ${esc(x.name)}${x.chat.length?` · ${x.chat.length}`:""}</button>`).join("")}<button type="button" class="room new" id="newRoomBtn">+ New room</button><button type="button" class="room new" id="findBtn">🔍 Find</button></div>
     <div id="roomPanel"></div>
-    <div class="chat-head"><span class="grp">${R.priv?"🔒":"🌍"}</span><div style="flex:1;min-width:0"><b>${esc(R.name)}</b><div class="muted small-t">${R.priv?(R.owner?"Private · you approve who joins":"Private · approved members only"):"Public · anyone in the team can join"}</div></div><button type="button" class="invite" id="copyInvite">➕ Invite</button></div>
+    <div class="chat-head"><span class="grp">${R.priv?"🔒":"🌍"}</span><div style="flex:1;min-width:0"><b>${esc(R.name)}</b><div class="muted small-t">${R.priv?(R.owner?"Private · you approve who joins":"Private · approved members only"):"For everyone · anyone in the team can join"}</div></div><button type="button" class="invite" id="copyInvite">➕ Invite</button></div>
+    <button class="btn" id="roomVote" type="button" style="width:100%;margin:12px 0 4px">${arrow(S.d&&ready(S.d)&&!S.d.demo&&S.voteMode!=="remote"?"🗳 Vote on “"+esc(S.d.q.slice(0,28))+"”":"🗳 Start a vote in this room")}</button>
     ${R.priv&&R.owner&&R.requests.length?`<div class="panel"><b>🙋 Join requests (${R.requests.length})</b>${R.requests.map((n,i)=>`<div class="idea"><span class="av" style="width:36px;height:36px;font-size:1rem;margin:0">${esc(iconOf(n))}</span><span style="flex:1;font-weight:600">${esc(nameOf(n))}</span><button class="x plus" data-approve="${i}" type="button" aria-label="Approve ${esc(nameOf(n))}">✓</button><button class="x" data-decline="${i}" type="button" aria-label="Decline ${esc(nameOf(n))}">×</button></div>`).join("")}</div>`:""}
     <div class="stories">${st.members.map(m=>`<div class="mem ${m.n===0?"quiet":m.share>0.4&&st.total>=4?"loud":""}"><div class="av">${esc(m.icon)}<span class="cnt">${m.n}</span></div>${esc(m.name)}</div>`).join("")||`<span class="muted small-t">Members appear here when they write.</span>`}</div>
     ${loud.map(m=>`<div class="alert red"><span class="em">📢</span><div><b class="t">${esc(m.name)} wrote ${Math.round(m.share*100)}% of the messages</b><p>Let others speak first.</p></div></div>`).join("")}
@@ -693,9 +708,10 @@ function render(){
 }
 document.addEventListener("pointerdown",e=>{ const b=e.target.closest(".btn,.opt,.send"); if(!b||b.disabled) return; const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height); const rp=document.createElement("span"); rp.className="ripple"; rp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`; b.appendChild(rp); setTimeout(()=>rp.remove(),600); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){} });
 
-function newDecision(){
+let NEWROOM=null;
+function newDecision(keepRooms){
   S.d={q:"",rule:null,opts:["",""],crit:[{n:"Cost",w:2},{n:"Speed",w:2},{n:"Low risk",w:3}],cert:"risk",probs:[50,50],sunk:-1,sunkNote:"",members:[]};
-  S.d.id=decisionId(S.d); Object.assign(S,{votes:[],codes:[],rooms:[generalRoom()],room:0,card:fresh().card,voteMode:"local",backup:null});
+  S.d.id=decisionId(S.d); Object.assign(S,{votes:[],codes:[],card:fresh().card,voteMode:"local",backup:null}); if(keepRooms!==true) Object.assign(S,{rooms:[generalRoom()],room:0});
   go("q");
 }
 let QZ={i:0,a:[]};
@@ -703,7 +719,9 @@ function quizList(){ const L=[]; S.d.crit.forEach((_,ci)=>S.d.opts.forEach((_,oi
 function nextFrom(v){ go(FLOW[FLOW.indexOf(v)+1]); }
 const B={
 home(){
-  $("#startBtn").onclick=newDecision;
+  $("#startBtn").onclick=()=>newDecision();
+  $("#mkPriv").onclick=()=>{ NEWROOM=true; go("chat"); };
+  $("#mkPub").onclick=()=>{ NEWROOM=false; go("chat"); };
   $("#demoBtn").onclick=()=>{ S.d=sanitizeDecision(DEMO); S.d.demo=true; S.d.id=decisionId(S.d); Object.assign(S,{votes:JSON.parse(JSON.stringify(DEMO_VOTES)),codes:[],voteMode:"local",backup:null,rooms:cleanRooms(JSON.parse(JSON.stringify(DEMO_ROOMS))),room:0,me:"",card:{owner:"Ana, marketing (Vilnius)",next:"Run a 2-week test campaign",by:"",review:""}}); go("results"); toast("Demo: 5 people from 5 countries voted"); };
   const rh=$("#restoreHome"); if(rh) rh.onclick=()=>{ Object.assign(S,S.backup); S.backup=null; S.lastCode=""; go(S.view||"home"); };
   const va=$("#voteAgain"); if(va) va.onclick=()=>{ if(S.myCodes[S.d.id]){ S.lastCode=S.myCodes[S.d.id]; go("votecode"); } else go("vote"); };
@@ -784,9 +802,9 @@ chat(){
   let tag="comment";
   $$("[data-room]").forEach(b=>b.onclick=()=>{ S.room=+b.dataset.room; save(); render(); });
   const panel=$("#roomPanel");
-  $("#newRoomBtn").onclick=()=>{ panel.innerHTML=`<div class="panel"><b>New room</b><input type="text" id="roomName" maxlength="30" placeholder="Room name, e.g. Marketing ideas" style="margin:8px 0"><div class="seg" role="group"><button type="button" class="sel" data-priv="0">🌍 Public</button><button type="button" data-priv="1">🔒 Private</button></div><p class="muted small-t" id="privHint" style="margin:0 0 8px">Anyone in the team can find it and join.</p><button class="btn small" id="createRoom" type="button" style="width:100%">Create room</button></div>`;
+  $("#newRoomBtn").onclick=()=>{ panel.innerHTML=`<div class="panel"><b>New room</b><input type="text" id="roomName" maxlength="30" placeholder="Room name, e.g. Marketing ideas" style="margin:8px 0"><div class="seg" role="group"><button type="button" class="sel" data-priv="0">🌍 For everyone</button><button type="button" data-priv="1">🔒 Private</button></div><p class="muted small-t" id="privHint" style="margin:0 0 8px">Anyone in the team can find it, join, talk and vote.</p><button class="btn small" id="createRoom" type="button" style="width:100%">Create room</button></div>`;
     let priv=false;
-    $$("[data-priv]").forEach(x=>x.onclick=()=>{ priv=x.dataset.priv==="1"; $$("[data-priv]").forEach(y=>y.classList.toggle("sel",y===x)); $("#privHint").textContent=priv?"People find it by name and ask to join. You approve them.":"Anyone in the team can find it and join."; });
+    $$("[data-priv]").forEach(x=>x.onclick=()=>{ priv=x.dataset.priv==="1"; $$("[data-priv]").forEach(y=>y.classList.toggle("sel",y===x)); $("#privHint").textContent=priv?"People ask to join. You approve them, then they can talk and vote.":"Anyone in the team can find it, join, talk and vote."; });
     $("#roomName").focus();
     $("#createRoom").onclick=()=>{ const name=$("#roomName").value.trim(); if(!name) return toast("Give the room a name"); if(S.rooms.length>=12) return toast("Max 12 rooms");
       const code=priv?String(1000+Math.floor(Math.random()*9000)):""; S.rooms.push({name,priv,code,key:rnd(),chat:[],joined:true,owner:true,pending:false,host:S.me||"",requests:[]}); S.room=S.rooms.length-1; save(); render(); toast(priv?"🔒 Private room created · you approve who joins":"🌍 Public room created"); };
@@ -808,6 +826,8 @@ chat(){
     copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"✅ Approved · approval link copied, send it to "+nameOf(n)); });
   $$("[data-decline]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.decline,1)[0], rid=RL.rids[R.key+"|"+n]; if(rid) relaySend(R.key,{t:"no",id:rid}); save(); render(); toast("Request from "+nameOf(n)+" declined"); });
   const ci=$("#copyInvite"); if(ci) ci.onclick=()=>{ const R=room(); if(R.priv){ copy(`Join my private room “${R.name}” on FairDecide: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"Invite link copied ✓ Send it to your teammate"); } else copy(`Join our FairDecide room “${R.name}”: ${location.origin+location.pathname} → 💬 → 🔍 Find → “${R.name}”`,"Invite copied ✓"); };
+  $("#roomVote").onclick=()=>{ if(S.d&&ready(S.d)&&!S.d.demo&&S.voteMode!=="remote") go("share"); else { newDecision(true); toast("Set up the vote · then share it with the room"); } };
+  if(NEWROOM!==null){ const p=NEWROOM; NEWROOM=null; $("#newRoomBtn").click(); const pb=$(`[data-priv="${p?1:0}"]`); if(pb) pb.click(); }
   $$("[data-tag]").forEach(b=>b.onclick=()=>{ tag=b.dataset.tag; $$("[data-tag]").forEach(x=>x.classList.toggle("sel",x===b)); });
   $$("[data-like]").forEach(b=>b.ondblclick=()=>{ const m=room().chat[+b.dataset.like]; m.like=(m.like||0)+1; save(); render(); });
   const send=()=>{

@@ -1,6 +1,6 @@
 # Build log: FairDecide
 
-**Team:** _team name and members_
+**Team:** Team Apex · Builder - Adrijus, Nika · Product lead - Daria · Researcher - Kaja · Tester and video lead - Muhammad, Yakov
 **Challenge:** I2 · One team, five countries, no decisions
 **App link:** https://nnnnnnnnixa.github.io/hackathon-fairdecide/
 **GitHub repository:** https://github.com/nnnnnnnnixa/hackathon-fairdecide
