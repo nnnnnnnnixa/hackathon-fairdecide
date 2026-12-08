@@ -25,16 +25,7 @@ Claude, Codex, GitHub Pages
 ## Team
 Builder - Adrijus, Nika · Product lead - Daria · Researcher - Kaja · Tester and video lead - Muhammad, Yakov
 
-## Course theory inside the app
-
-| Course model | Where the user sees it |
-|---|---|
-| Programmed vs nonprogrammed decisions | Step 1: a routine decision gets "use your rule" |
-| Certainty, risk, uncertainty | Step 2: the choice changes the ranking (expected value) and the decision card |
-| Decision matrix, expected value | Results: weighted criteria, ranking, table and donut chart |
-| Group decisions: groupthink, devil's advocate | Secret voting, the groupthink alert and devil's advocate questions |
-| Escalation of commitment | The sunk-cost question and alert |
-
+All data in this app is invented example data.
 Build log: [BUILD_LOG.md](BUILD_LOG.md)
 
 All data in this app is invented example data.
