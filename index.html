@@ -265,6 +265,33 @@ td.hi{background:var(--ok-soft);font-weight:700} td.lo{background:var(--bad-soft
 footer{color:var(--ink);opacity:.65;font-size:.74rem;text-align:center;padding:0 16px 110px}
 @media (max-width:420px){h1{font-size:2rem}.card{padding:18px;border-radius:26px}.trio .big{font-size:2rem}.dot{width:26px;height:26px}.imp{display:none}}
 @media (min-width:900px){.wrap{max-width:620px}}
+/* ===== Reference look: light = desert dusk glass, dark = warm interior ===== */
+h1,h2{font-weight:300;letter-spacing:-.03em}
+.trio .big,.donut-center .pc,.stat b{font-weight:300}
+[data-theme=light] body{background:
+  radial-gradient(38% 22% at 72% 46%,rgba(255,228,178,.85),transparent 70%),
+  linear-gradient(180deg,#8892a8 0%,#a9abb8 20%,#cbbfb6 42%,#dcc4a2 58%,#cfa77e 76%,#b98f6a 100%);background-attachment:fixed}
+[data-theme=light] header.top{backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=light] .logo{color:#fff;font-weight:400;letter-spacing:-.01em}
+[data-theme=light] .logo i{background:rgba(255,255,255,.28);color:#fff;border:1px solid rgba(255,255,255,.45)}
+[data-theme=light] header .circle{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.42);color:#fff}
+[data-theme=light] .card{background:rgba(236,234,238,.84);border:0;border-radius:38px;box-shadow:0 18px 40px rgba(70,60,60,.16)}
+[data-theme=light] .how div{background:rgba(236,234,238,.7);border:0;border-radius:26px}
+[data-theme=light] .steplabel,[data-theme=light] footer{color:#fff;opacity:.9}
+[data-theme=light] .progress .s{background:rgba(255,255,255,.35)}
+[data-theme=light] .progress .s.on::after{background:#fff}
+[data-theme=light] .hero{background:transparent;box-shadow:none;min-height:390px;padding:40px 6px 18px;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=light] .hero h1{font-size:2.6rem;text-shadow:none}
+[data-theme=light] .hero .btn.glass{background:rgba(80,64,52,.26);border-color:rgba(255,255,255,.4)}
+[data-theme=light] .dock{background:rgba(110,96,86,.42);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+[data-theme=light] .dock .circle{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+[data-theme=light] .dock .ttl{font-weight:400}
+[data-theme=light] .dock .chatb{background:#f1efee;color:#2a2622}
+[data-theme=dark] body{background:radial-gradient(90% 50% at 50% 0%,#2a231d,transparent 70%),#121110;background-attachment:fixed}
+[data-theme=dark] .card{background:#26221f;border:1px solid rgba(255,255,255,.06);border-radius:28px;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=dark] .how div{background:#26221f;border-color:rgba(255,255,255,.06)}
+[data-theme=dark] .opt{background:#2f2a26;border-color:rgba(255,255,255,.07)}
+[data-theme=dark] .dock{background:rgba(38,34,31,.92);border-color:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -313,7 +340,7 @@ const DEMO={q:"Which country should we launch in first?",rule:false,opts:["Polan
   sunkNote:"We already paid €900 for the German website translation.",members:["Lukas 🇱🇹","Ana 🇪🇸","Jonas 🇩🇪","Mei 🇨🇳","Tobi 🇳🇬"]};
 const DEMO_VOTES=[[[3,3,3,4],[4,4,4,4],[3,3,3,3]],[[3,3,3,3],[4,4,4,4],[3,3,3,4]],[[3,4,3,3],[4,4,4,5],[3,3,3,3]],[[3,3,3,3],[4,5,4,4],[3,3,3,3]],[[4,3,3,3],[4,4,4,4],[3,3,4,3]]];
 const DEMO_ROOMS=[
-  {name:"General",priv:false,code:"",joined:true,owner:true,chat:[
+  {name:"General",priv:false,code:"",key:"1001",joined:true,owner:true,chat:[
     {who:"Lukas 🇱🇹",tag:"for",text:"Germany obviously. Biggest market, and we already paid for the translation 💶"},
     {who:"Lukas 🇱🇹",tag:"for",text:"Let's not waste time, I'll book the ads this week."},
     {who:"Lukas 🇱🇹",tag:"comment",text:"Everyone agrees, right?"},
@@ -323,7 +350,7 @@ const DEMO_ROOMS=[
   {name:"Founders only",priv:true,code:"4821",joined:true,owner:true,requests:["Tobi 🇳🇬"],chat:[
     {who:"Ana 🇪🇸",tag:"question",text:"Can we talk about the budget here before we tell everyone?"},
     {who:"Mei 🇨🇳",tag:"devil",text:"Playing devil's advocate: Poland is cheaper and faster for a first test."}]},
-  {name:"Marketing ideas",priv:false,code:"",joined:false,host:"Jonas 🇩🇪",chat:[
+  {name:"Marketing ideas",priv:false,code:"",key:"1002",joined:false,host:"Jonas 🇩🇪",chat:[
     {who:"Jonas 🇩🇪",tag:"comment",text:"Let's collect ad ideas for the launch here 💡"}]},
   {name:"Budget 2027",priv:true,code:"7310",joined:false,host:"Lukas 🇱🇹",chat:[
     {who:"Lukas 🇱🇹",tag:"comment",text:"Numbers for next year. Founders and finance only."}]}];
@@ -336,7 +363,7 @@ function save(){ try{ localStorage.setItem("fairdecide4",JSON.stringify(S)); }ca
 function cleanRooms(r){
   const rooms=(Array.isArray(r)?r:[]).filter(x=>x&&typeof x==="object").slice(0,12).map(x=>({name:String(x.name||"Room").slice(0,30),priv:!!x.priv,code:String(x.code||"").replace(/\D/g,"").slice(0,4),
     joined:x.joined!==false,owner:!!x.owner,key:String(x.key||x.code||rnd()).replace(/[^a-z0-9]/gi,"").slice(0,12),pending:!!x.pending,host:String(x.host||"").slice(0,30),requests:(Array.isArray(x.requests)?x.requests:[]).slice(0,20).map(n=>String(n).slice(0,30)),
-    chat:(Array.isArray(x.chat)?x.chat:[]).filter(m=>m&&typeof m==="object").map(m=>({who:String(m.who||"?").slice(0,30),tag:TAGS[m.tag]?m.tag:"comment",text:String(m.text||"").slice(0,2000),like:+m.like||0}))}));
+    chat:(Array.isArray(x.chat)?x.chat:[]).filter(m=>m&&typeof m==="object").map(m=>({who:String(m.who||"?").slice(0,30),tag:TAGS[m.tag]?m.tag:"comment",text:String(m.text||"").slice(0,2000),like:+m.like||0,mid:String(m.mid||"").slice(0,16)}))}));
   if(!rooms.some(x=>x.joined)) rooms.unshift(generalRoom());
   return rooms;
 }
@@ -807,17 +834,19 @@ chat(){
     $$("[data-priv]").forEach(x=>x.onclick=()=>{ priv=x.dataset.priv==="1"; $$("[data-priv]").forEach(y=>y.classList.toggle("sel",y===x)); $("#privHint").textContent=priv?"People ask to join. You approve them, then they can talk and vote.":"Anyone in the team can find it, join, talk and vote."; });
     $("#roomName").focus();
     $("#createRoom").onclick=()=>{ const name=$("#roomName").value.trim(); if(!name) return toast("Give the room a name"); if(S.rooms.length>=12) return toast("Max 12 rooms");
-      const code=priv?String(1000+Math.floor(Math.random()*9000)):""; S.rooms.push({name,priv,code,key:rnd(),chat:[],joined:true,owner:true,pending:false,host:S.me||"",requests:[]}); S.room=S.rooms.length-1; save(); render(); toast(priv?"🔒 Private room created · you approve who joins":"🌍 Public room created"); };
+      const code=priv?String(1000+Math.floor(Math.random()*9000)):""; const key=rnd()+rnd(); S.rooms.push({name,priv,code,key,chat:[],joined:true,owner:true,pending:false,host:S.me||"",requests:[]}); S.room=S.rooms.length-1; save(); relaySend("dir",{t:"room",n:name,k:key,h:S.me||"",p:priv?0:1}); render(); toast(priv?"🔒 Private room created · you approve who joins":"🌍 Public room created"); };
   };
   $("#findBtn").onclick=()=>{ panel.innerHTML=`<div class="panel"><b>🔍 Find a room</b><input type="text" id="roomSearch" maxlength="30" placeholder="Search by name…" style="margin:8px 0" aria-label="Search rooms"><div id="roomResults"></div></div>`;
     const list=()=>{ const q=$("#roomSearch").value.trim().toLowerCase(); const hits=S.rooms.map((x,i)=>[x,i]).filter(([x])=>!q||x.name.toLowerCase().includes(q));
       $("#roomResults").innerHTML=hits.length?hits.map(([x,i])=>`<div class="idea"><span class="av" style="width:38px;height:38px;font-size:1rem;margin:0">${x.priv?"🔒":"🌍"}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><br><small class="muted">${x.priv?"Private":"Public"}${x.host?" · by "+esc(nameOf(x.host)):""} · ${x.chat.length} msgs</small></span>${x.joined?`<button class="btn glass small" data-open="${i}" type="button">Open</button>`:x.pending?`<span class="muted small-t">⏳ Waiting</span>`:x.priv?`<button class="btn small" data-req="${i}" type="button">Request</button>`:`<button class="btn small" data-join="${i}" type="button">Join</button>`}</div>`).join(""):`<p class="muted small-t">No rooms found. Create one with “+ New room”.</p>`;
       $$("[data-open]").forEach(b=>b.onclick=()=>{ S.room=+b.dataset.open; save(); render(); });
-      $$("[data-join]").forEach(b=>b.onclick=()=>{ const x=S.rooms[+b.dataset.join]; x.joined=true; S.room=+b.dataset.join; save(); render(); toast("🌍 Joined “"+x.name+"”"); });
+      $$("[data-join]").forEach(b=>b.onclick=()=>{ const x=S.rooms[+b.dataset.join]; x.joined=true; S.room=+b.dataset.join; save(); render(); setTimeout(relayPoll,200); toast("🌍 Joined “"+x.name+"”"); });
       $$("[data-req]").forEach(b=>b.onclick=()=>{ const x=S.rooms[+b.dataset.req]; if(!S.me){ const n=prompt("Your name + flag, e.g. Mei 🇨🇳"); if(!n||!n.trim()) return; S.me=n.trim().slice(0,30); } x.pending=true; save(); list(); toast("⏳ Request sent to "+(x.host?nameOf(x.host):"the organiser"));
+        if(isLive(x)){ x.pending=false; S.waiting={k:x.key,n:x.name,h:x.host,sent:true,id:rnd()+rnd()}; save(); relaySend(x.key,{t:"req",n:S.me,id:S.waiting.id}); go("wait"); return; }
         if(x.host){ setTimeout(()=>{ x.pending=false; x.joined=true; save(); toast("✅ "+nameOf(x.host)+" approved you for “"+x.name+"”"); if(S.view==="chat") render(); },3500); } });
     };
     $("#roomSearch").addEventListener("input",list); list(); $("#roomSearch").focus();
+    fetchDir().then(n=>{ if(n&&document.body.contains($("#roomSearch"))) list(); });
   };
   $$("[data-approve]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.approve,1)[0]; R.chat.push({who:"Facilitator 📌",tag:"comment",text:`${n} joined the room ✅`,like:0}); S.notes.forEach(x=>{ if(x.k===R.key&&x.who===n) x.read=true; }); save(); render();
     const rid=RL.rids[R.key+"|"+n];
@@ -825,7 +854,7 @@ chat(){
       relaySend(R.key,{t:"ok",id:rid,n:R.name,h:S.me||"Organiser",d}).then(ok=>{ if(ok) toast("✅ "+nameOf(n)+" is in"+(d?" and can vote now":"")); else copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"No connection · approval link copied, send it to "+nameOf(n)); }); return; }
     copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"✅ Approved · approval link copied, send it to "+nameOf(n)); });
   $$("[data-decline]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.decline,1)[0], rid=RL.rids[R.key+"|"+n]; if(rid) relaySend(R.key,{t:"no",id:rid}); save(); render(); toast("Request from "+nameOf(n)+" declined"); });
-  const ci=$("#copyInvite"); if(ci) ci.onclick=()=>{ const R=room(); if(R.priv){ copy(`Join my private room “${R.name}” on FairDecide: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"Invite link copied ✓ Send it to your teammate"); } else copy(`Join our FairDecide room “${R.name}”: ${location.origin+location.pathname} → 💬 → 🔍 Find → “${R.name}”`,"Invite copied ✓"); };
+  const ci=$("#copyInvite"); if(ci) ci.onclick=()=>{ const R=room(); if(R.priv){ copy(`Join my private room “${R.name}” on FairDecide: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"Invite link copied ✓ Send it to your teammate"); } else copy(`Join our FairDecide room “${R.name}”: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser",p:1})}`,"Invite link copied ✓ Anyone with it can join"); };
   $("#roomVote").onclick=()=>{ if(S.d&&ready(S.d)&&!S.d.demo&&S.voteMode!=="remote") go("share"); else { newDecision(true); toast("Set up the vote · then share it with the room"); } };
   if(NEWROOM!==null){ const p=NEWROOM; NEWROOM=null; $("#newRoomBtn").click(); const pb=$(`[data-priv="${p?1:0}"]`); if(pb) pb.click(); }
   $$("[data-tag]").forEach(b=>b.onclick=()=>{ tag=b.dataset.tag; $$("[data-tag]").forEach(x=>x.classList.toggle("sel",x===b)); });
@@ -833,7 +862,7 @@ chat(){
   const send=()=>{
     const meEl=$("#me"); if(meEl){ const v=meEl.value.trim(); if(!v){ meEl.focus(); return toast("Add your name first"); } S.me=v; }
     const t=$("#msgIn").value.trim(); if(!t) return;
-    room().chat.push({who:S.me,tag,text:t,like:0}); save(); render();
+    const mid=rnd()+rnd(), R0=room(); R0.chat.push({who:S.me,tag,text:t,like:0,mid}); save(); render(); if(isLive(R0)) relaySend(R0.key,{t:"msg",who:S.me,tag,text:t.slice(0,2000),mid});
     const m=$("#msgs"); if(m&&m.lastElementChild) m.lastElementChild.scrollIntoView({block:"center",behavior:"smooth"}); const mi=$("#msgIn"); if(mi) mi.focus();
   };
   $("#sendBtn").onclick=send;
@@ -866,6 +895,7 @@ function openRoomLink(){
   const i=S.rooms.findIndex(r=>r.key===k);
   if(m[1]==="join"){
     if(i>=0&&S.rooms[i].joined){ S.room=i; go("chat"); toast("You're already in this room"); return true; }
+    if(x.p){ joinRoom(k,name||"Team room",host,false); setTimeout(relayPoll,300); return true; }
     S.waiting={k,n:String(x.n||"Private room").slice(0,30),h:host,sent:false}; go("wait"); return true;
   }
   if(m[1]==="req"){
@@ -876,10 +906,10 @@ function openRoomLink(){
   if(m[1]==="ok"){ joinRoom(k,name,host); return true; }
   return false;
 }
-function joinRoom(k,name,host){
+function joinRoom(k,name,host,priv){
   const i=S.rooms.findIndex(r=>r.key===k);
   if(i>=0){ S.rooms[i].joined=true; S.rooms[i].pending=false; S.room=i; }
-  else { if(S.rooms.length>=12) S.rooms.splice(S.rooms.findIndex(r=>!r.owner&&r!==room()),1); S.rooms.push({name:name||"Private room",priv:true,code:"",key:k,chat:[{who:"Facilitator 📌",tag:"comment",text:`${S.me||"You"} joined the room ✅`,like:0}],joined:true,owner:false,pending:false,host,requests:[]}); S.room=S.rooms.length-1; }
+  else { if(S.rooms.length>=12) S.rooms.splice(S.rooms.findIndex(r=>!r.owner&&r!==room()),1); S.rooms.push({name:name||"Private room",priv:priv!==false,code:"",key:k,chat:[],joined:true,owner:false,pending:false,host,requests:[]}); S.room=S.rooms.length-1; }
   S.waiting=null; save(); go("chat"); toast("🎉 You're in! "+nameOf(host||"The organiser")+" added you");
 }
 
@@ -895,7 +925,7 @@ function saveRL(){ try{ RL.seen=RL.seen.slice(-300); localStorage.setItem("fd-re
 function relaySend(k,obj){ if(!k) return Promise.resolve(false); return fetch(RELAY+topic(k),{method:"POST",body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false); }
 let relayBusy=false;
 async function relayPoll(){
-  const keys=[...new Set([...S.rooms.filter(r=>r.priv&&r.owner&&r.key&&!/^\d+$/.test(r.key)).map(r=>r.key),...(S.waiting&&S.waiting.sent&&S.waiting.id?[S.waiting.k]:[])])];
+  const keys=[...new Set([...S.rooms.filter(r=>r.joined&&isLive(r)).map(r=>r.key),...(S.waiting&&S.waiting.sent&&S.waiting.id?[S.waiting.k]:[])])];
   if(!keys.length||relayBusy||!navigator.onLine) return; relayBusy=true;
   try{ const res=await fetch(RELAY+keys.map(topic).join(",")+"/json?poll=1&since=6h"); const txt=res.ok?await res.text():"";
     txt.split("\n").forEach(line=>{ if(!line.trim()) return; let e,m; try{ e=JSON.parse(line); }catch(_){ return; }
@@ -905,7 +935,20 @@ async function relayPoll(){
     saveRL();
   }catch(e){} relayBusy=false;
 }
+function isLive(r){ return !!(r&&r.key&&r.key.length>=6&&!/^\d+$/.test(r.key)); }
+async function fetchDir(){
+  try{ const res=await fetch(RELAY+topic("dir")+"/json?poll=1&since=24h"); if(!res.ok) return 0; let n=0;
+    (await res.text()).split("\n").forEach(line=>{ let e,m; try{ e=JSON.parse(line); m=JSON.parse(e.message); }catch(_){ return; }
+      if(!m||m.t!=="room") return; const k=String(m.k||"").replace(/[^a-z0-9]/gi,"").slice(0,16); if(k.length<8||S.rooms.some(r=>r.key===k)||S.rooms.length>=12) return;
+      S.rooms.push({name:String(m.n||"Room").slice(0,30),priv:!m.p,code:"",key:k,chat:[],joined:false,owner:false,pending:false,host:String(m.h||"").slice(0,30),requests:[]}); n++; });
+    if(n) save(); return n;
+  }catch(e){ return 0; }
+}
 function handleRelay(k,m){
+  if(m.t==="msg"){ const J=S.rooms.find(r=>r.key===k&&r.joined); const mid=String(m.mid||"").slice(0,16); if(!J||!mid||J.chat.some(x=>x.mid===mid)) return;
+    J.chat.push({who:String(m.who||"?").slice(0,30),tag:TAGS[m.tag]?m.tag:"comment",text:String(m.text||"").slice(0,2000),like:0,mid}); save();
+    if(S.view==="chat"&&room()===J){ const mi=$("#msgIn"), v=mi?mi.value:"", f=document.activeElement===mi; render(); const m2=$("#msgIn"); if(m2){ m2.value=v; if(f) m2.focus(); } const ms=$("#msgs"); if(ms&&ms.lastElementChild) ms.lastElementChild.scrollIntoView({block:"nearest"}); }
+    return; }
   const R=S.rooms.find(r=>r.key===k&&r.owner), w=S.waiting;
   if(m.t==="req"&&R){ const n=String(m.n||"").trim().slice(0,30); if(!n) return; RL.rids[k+"|"+n]=String(m.id||"").slice(0,16);
     if(!R.requests.includes(n)) R.requests.push(n); save(); if(S.view==="chat") render(); notify(`${nameOf(n)} wants to join “${R.name}”`,k,n); return; }
