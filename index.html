@@ -249,7 +249,7 @@ const DEMO_CHAT = [
 
 /* ===================== State ===================== */
 let S = load() || fresh();
-function fresh(){ return {view:"home", d:null, votes:[], codes:[], tri:{rule:null,big:null}, card:{owner:"",next:"",by:"",review:""}, voteMode:"local", chat:[], me:"", backup:null, lastCode:"", prev:"home"}; }
+function fresh(){ return {view:"home", d:null, votes:[], codes:[], tri:{rule:null,big:null}, card:{owner:"",next:"",by:"",review:""}, voteMode:"local", chat:[], me:"", myCodes:{}, backup:null, lastCode:"", prev:"home"}; }
 function save(){ try{ localStorage.setItem("fairdecide2", JSON.stringify(S)); }catch(e){} }
 function load(){ try{
   const s=JSON.parse(localStorage.getItem("fairdecide2")); if(!s||typeof s!=="object") return null;
@@ -257,6 +257,7 @@ function load(){ try{
   o.d=s.d?sanitizeDecision(s.d):null; if(o.d) o.d.id=decisionId(o.d);
   ["votes","codes","chat"].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
   o.chat=o.chat.filter(m=>m&&typeof m==="object").map(m=>({who:String(m.who||"?"),tag:String(m.tag||"comment"),text:String(m.text||"")}));
+  if(!o.myCodes||typeof o.myCodes!=="object"||Array.isArray(o.myCodes)) o.myCodes={};
   if(!o.tri||typeof o.tri!=="object") o.tri={rule:null,big:null};
   if(!o.card||typeof o.card!=="object") o.card=fresh().card;
   ["me","lastCode","view","prev","voteMode"].forEach(k=>{ if(typeof o[k]!=="string") o[k]=f[k]||""; });
@@ -273,7 +274,7 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 function b64e(obj){ const bytes=new TextEncoder().encode(JSON.stringify(obj)); let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function b64d(str){ str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; const bin=atob(str); const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); }
 function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-function decisionId(d){ return hashStr(JSON.stringify([d.opts,d.crit.map(c=>[c.n,c.w]),d.cert,d.probs,d.sunk])); }
+function decisionId(d){ return hashStr(JSON.stringify([d.opts,d.crit.map(c=>[c.n,+c.w]),d.cert,(d.probs||[]).slice(0,d.opts.length).map(Number)])); }
 function rnd(){ return Math.random().toString(36).slice(2,8); }
 async function copy(text,msg){
   try{ await navigator.clipboard.writeText(text); toast(msg||"Copied ✓"); }
@@ -283,7 +284,7 @@ function chips(...keys){ return `<div class="chips">${keys.map(k=>`<button type=
 function stepsBar(n,label){ let h='<div class="steps" aria-hidden="true">'; for(let i=1;i<=6;i++) h+=`<div class="s ${i<=n?"on":""}"></div>`; return h+`</div><div class="steplabel">Step ${n} of 6 · ${esc(label)}</div>`; }
 function arrow(t){ return `<span>${t}</span><span class="arr" aria-hidden="true">→</span>`; }
 function go(view){ if(S.view!=="chat") S.prev=S.view; S.view=view; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
-function shareLink(){ return location.origin + location.pathname + "#d=" + b64e(S.d); }
+function shareLink(){ const {demo,id,...d}=S.d; return location.origin + location.pathname + "#d=" + b64e(d); }
 function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
 function votesValid(){ const d=S.d; return d && Array.isArray(S.votes) && S.votes.every(v=>Array.isArray(v)&&v.length===d.opts.length&&v.every(r=>Array.isArray(r)&&r.length===d.crit.length)); }
 function sanitizeDecision(d){
@@ -304,7 +305,8 @@ function compute(d,votes){
   const useEV=d.cert==="risk";
   const p=o=>useEV?(Number.isFinite(+d.probs[o])?+d.probs[o]:50)/100:1;
   const avg=[...Array(nO)].map((_,o)=>[...Array(nC)].map((_,c)=>votes.reduce((a,v)=>a+v[o][c],0)/votes.length));
-  const perVoter=votes.map(v=>v.map((row,o)=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum*p(o)));
+  const raw=votes.map(v=>v.map(row=>row.reduce((a,s,c)=>a+s*(+d.crit[c].w||0),0)/wSum));
+  const perVoter=raw.map(pv=>pv.map((x,o)=>x*p(o)));
   const total=avg.map(row=>row.reduce((a,s,c)=>a+s*d.crit[c].w,0)/wSum);
   const ev=total.map((t,o)=>t*p(o));
   const key=useEV?ev:total;
@@ -312,7 +314,7 @@ function compute(d,votes){
   // each voter's first choice (on the same measure as the ranking); ties count for nobody
   const firstCount=Array(nO).fill(0);
   perVoter.forEach(pv=>{ const mx=Math.max(...pv); const top=pv.map((x,i)=>Math.abs(x-mx)<1e-9?i:-1).filter(i=>i>=0); if(top.length===1) firstCount[top[0]]++; });
-  const sd=[...Array(nO)].map((_,o)=>{ const xs=perVoter.map(pv=>pv[o]); const m=xs.reduce((a,b)=>a+b,0)/xs.length; return Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/xs.length); });
+  const sd=[...Array(nO)].map((_,o)=>{ const xs=raw.map(pv=>pv[o]); const m=xs.reduce((a,b)=>a+b,0)/xs.length; return Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/xs.length); });
   const win=order[0], ru=order[1];
   const critSd=d.crit.map((_,c)=>{ const xs=votes.map(v=>v[win][c]); const m=xs.reduce((a,b)=>a+b,0)/xs.length; return Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/xs.length); });
   const avgSd=sd.reduce((a,b)=>a+b,0)/nO;
@@ -421,6 +423,9 @@ setup(){
     <label for="sunk">Have we already spent money or time on one option?</label>
     <select id="sunk"><option value="-1">No</option>${d.opts.map((o,i)=>`<option value="${i}" ${d.sunk===i?"selected":""}>Yes, on ${esc(o||"Option "+(i+1))}</option>`).join("")}</select>
     ${d.sunk>=0?`<input type="text" id="sunkNote" style="margin-top:8px" maxlength="120" value="${esc(d.sunkNote||"")}" placeholder="What did we spend? e.g. €900 on a translation">`:""}
+    <label for="members">Team members (for the team room)</label>
+    <input type="text" id="members" maxlength="200" value="${esc((d.members||[]).join(", "))}" placeholder="e.g. Lukas 🇱🇹, Ana 🇪🇸, Mei 🇨🇳">
+    <p class="muted small-t" style="margin-top:6px">The team room shows who has not spoken yet. Votes stay anonymous.</p>
     ${S.votes.length?`<div class="alert amber"><span class="em">⚠️</span><div><p>${S.votes.length} votes were already collected. Changing the options or criteria will clear them.</p></div></div>`:""}
     <div class="row" style="margin-top:18px"><button class="btn glass small" data-go="cert" type="button">← Back</button><button class="btn" id="toShare" type="button">${arrow("Next: secret scores")}</button></div>
   </section>`;
@@ -485,7 +490,7 @@ votecode(){
 results(){
   const d=S.d, r=compute(d,S.votes), w=r.win, ru=r.ru;
   const maxKey=Math.max(...r.key,0.0001);
-  const pct=Math.round(r.total[w]/5*100);
+  const pct=Math.round(r.key[w]/5*100);
   const C=2*Math.PI*70, dash=C*pct/100;
   const weak=weakness(d,r,w);
   const runnerBetter=ru==null?[]:d.crit.map((_,ci)=>ci).filter(ci=>r.avg[ru][ci]>r.avg[w][ci]+0.2);
@@ -507,7 +512,7 @@ results(){
         <circle cx="100" cy="100" r="70" fill="none" stroke="var(--track)" stroke-width="22"/>
         <circle cx="100" cy="100" r="70" fill="none" stroke="var(--yellow)" stroke-width="22" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 100 100)"/>
       </svg>
-      <div class="donut-center"><span class="eyebrow">${r.tie?"Tie":d.cert==="uncertain"?"Trial pick":"Winner"}</span><b>${esc(d.opts[w])}</b><span>${pct}%</span></div>
+      <div class="donut-center"><span class="eyebrow">${r.tie?"Tie":d.cert==="uncertain"?"Trial pick":"Winner"}</span><b>${esc(d.opts[w])}</b><span>${pct}%</span><span class="eyebrow">of max ${r.useEV?"exp. value":"score"}</span></div>
     </div>
     <div class="trio">
       <div><small>Runner-up</small><div class="mid">${ru==null?"–":fmt(r.key[ru])}</div><small>${ru==null?"":esc(d.opts[ru])}</small></div>
@@ -529,6 +534,8 @@ results(){
       <div class="alert amber"><span class="em">⚖️</span><div><b class="t">It's a tie</b><p>${esc(d.opts[w])} and ${esc(d.opts[ru])} have the same result. Discuss the criteria where they differ, or add one more criterion.</p></div></div>`:
      r.groupthink?`
       <div class="alert red"><span class="em">🐑</span><div><b class="t">Groupthink alert</b><p>All ${S.votes.length} people put ${esc(d.opts[w])} first, with almost the same scores. Fast agreement can mean people stopped looking for problems.</p></div></div>`:
+     r.avgSd<0.4?`
+      <div class="alert amber"><span class="em">🤝</span><div><b class="t">Very similar scores</b><p>Everyone scored almost the same${S.votes.length<3?", but with only "+S.votes.length+" votes":""}. That can be real agreement, or people playing it safe. Let one person challenge the winner.</p></div></div>`:
      r.margin<0.25?`
       <div class="alert amber"><span class="em">⚖️</span><div><b class="t">Too close to call</b><p>${esc(d.opts[w])} and ${esc(d.opts[ru])} are almost equal. Talk about the criteria where they differ before you decide.</p></div></div>`:`
       <div class="alert green"><span class="em">👍</span><div><b class="t">Healthy disagreement</b><p>People scored differently, so the result combines different views. Still, let one person challenge the winner.</p></div></div>`}
@@ -654,7 +661,7 @@ function render(){
   if(BIND[v]) BIND[v]();
 }
 function newDecision(){
-  S.d={q:"",opts:["",""],crit:[{n:"Cost",w:2},{n:"Speed",w:2},{n:"Low risk",w:3},{n:"Team fit",w:1}],cert:"risk",probs:[50,50,50,50],sunk:-1,sunkNote:"",members:[]};
+  S.d={q:"",opts:["",""],crit:[{n:"Cost",w:2},{n:"Speed",w:2},{n:"Low risk",w:3},{n:"Team fit",w:1}],cert:"risk",probs:[50,50],sunk:-1,sunkNote:"",members:[]};
   S.d.id=decisionId(S.d);
   S.votes=[]; S.codes=[]; S.chat=[]; S.tri={rule:null,big:null}; S.card={owner:"",next:"",by:"",review:""}; S.voteMode="local"; S.backup=null;
   go("type");
@@ -671,7 +678,7 @@ home(){
     go("results"); toast("Demo: 5 people from 5 countries have voted");
   };
   const rh=$("#restoreHome"); if(rh) rh.onclick=()=>{ Object.assign(S,S.backup); S.backup=null; S.lastCode=""; go(S.view||"home"); };
-  const va=$("#voteAgain"); if(va) va.onclick=()=>go(S.lastCode&&S.voted===S.d.id?"votecode":"vote");
+  const va=$("#voteAgain"); if(va) va.onclick=()=>go(S.myCodes[S.d.id]?(S.lastCode=S.myCodes[S.d.id],"votecode"):"vote");
   const r=$("#resumeBtn"); if(r) r.onclick=()=>go(S.prev&&S.prev!=="home"&&S.prev!=="chat"?S.prev:"setup");
 },
 type(){
@@ -688,6 +695,7 @@ setup(){
     $$("[data-crit]").forEach(i=>d.crit[+i.dataset.crit].n=i.value.trim());
     $$("[data-w]").forEach(s=>d.crit[+s.dataset.w].w=+s.value);
     d.sunk=+$("#sunk").value; const sn=$("#sunkNote"); if(sn) d.sunkNote=sn.value.trim();
+    d.members=$("#members").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
     afterChange();
   };
   $$("#app input, #app select").forEach(el=>el.addEventListener("change",sync));
@@ -728,7 +736,7 @@ vote(){
   $$("[data-s]").forEach(r=>r.oninput=()=>{ document.getElementById("o-"+r.dataset.s).textContent=r.value; });
   const read=()=>S.d.opts.map((_,oi)=>S.d.crit.map((_,ci)=>+document.querySelector(`[data-s="${oi}-${ci}"]`).value));
   const av=$("#addVote"); if(av) av.onclick=()=>{ S.votes.push(read()); save(); toast("Vote saved and hidden 🙈 Pass the phone on"); go("share"); };
-  const mc=$("#makeCode"); if(mc) mc.onclick=()=>{ S.lastCode="FD-"+b64e({i:S.d.id,n:rnd(),v:read()}); S.voted=S.d.id; save(); go("votecode"); };
+  const mc=$("#makeCode"); if(mc) mc.onclick=()=>{ S.lastCode="FD-"+b64e({i:S.d.id,n:rnd(),v:read()}); S.myCodes[S.d.id]=S.lastCode; save(); go("votecode"); };
 },
 votecode(){
   $("#copyCode").onclick=()=>copy(S.lastCode,"Vote code copied ✓");
@@ -742,7 +750,7 @@ results(){
 card(){
   ["owner","next","by","review"].forEach(k=>{ const el=document.getElementById(k); el.addEventListener("input",()=>{ S.card[k]=el.value; save(); $("#cardText").textContent=cardText(); }); });
   $("#copyCard").onclick=()=>copy(cardText(),"Decision card copied ✓");
-  $("#postCard").onclick=()=>{ S.chat.push({who:S.me||"Facilitator 📌",tag:"comment",text:cardText()}); save(); openChat(); };
+  $("#postCard").onclick=()=>{ S.chat.push({who:"Facilitator 📌",tag:"comment",text:cardText()}); save(); openChat(); };
   $("#newDecision").onclick=newDecision;
 },
 chat(){
@@ -765,8 +773,9 @@ chat(){
 };
 // when options, criteria or chances change, old votes no longer fit: clear them
 function afterChange(){
+  S.d.probs=S.d.opts.map((_,i)=>Number.isFinite(+S.d.probs[i])?+S.d.probs[i]:50);
   const id=decisionId(S.d);
-  if(id!==S.d.id){ if(S.votes.length){ S.votes=[]; S.codes=[]; toast("Options changed, so old votes were cleared"); } S.d.id=id; S.d.demo=false; }
+  if(id!==S.d.id){ if(S.votes.length){ S.votes=[]; S.codes=[]; toast("Options, criteria or chances changed, so old votes were cleared"); } S.d.id=id; S.d.demo=false; }
   save();
 }
 
@@ -780,7 +789,7 @@ function openFromHash(){
   catch(e){ toast("This voting link is broken"); return false; }
   d.id=decisionId(d);
   if(S.d && S.d.id===d.id && S.voteMode!=="remote"){ go("share"); return true; }      // my own decision
-  if(S.voted===d.id && S.lastCode){ go("votecode"); return true; }                    // I already voted
+  if(S.myCodes[d.id]){ S.lastCode=S.myCodes[d.id]; if(!(S.d&&S.d.id===d.id)){ if(S.d&&S.voteMode!=="remote"){ const {view,d:od,votes,codes,tri,card,chat,prev}=S; S.backup={view,d:od,votes,codes,tri,card,chat,prev,voteMode:"local"}; } S.d=d; S.voteMode="remote"; } go("votecode"); return true; }                    // I already voted
   if(S.d && S.voteMode!=="remote"){                             // keep my own decision safe
     const {view,d:od,votes,codes,tri,card,chat,prev}=S; S.backup={view,d:od,votes,codes,tri,card,chat,prev,voteMode:"local"};
   }
