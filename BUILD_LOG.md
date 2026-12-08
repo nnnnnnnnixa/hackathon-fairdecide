@@ -11,11 +11,12 @@
 
 Context in the same chat: our agreed idea, "FairDecide: everyone votes anonymously, an AI devil's advocate points out risks, the decision matrix combines the scores and shows the best option, and the app writes a short decision card for the whole team."
 
-## Three biggest changes we asked the AI for
+## Biggest changes we asked the AI for
 
 1. **Redesign:** we sent two reference designs and asked for their warm glass UI/UX (no photos), a **light/dark mode** switch and a **group chat** to discuss the decision.
 2. **Testing:** we asked for extra AI reviewer agents to check the UX/UI design, the code quality and the full end-to-end flow.
-3. **Fixes from testing:** clear old votes when the options change, give identical votes different codes, count "ranked first" on expected value, and show a tie instead of a false groupthink alert.
+3. **Simpler and richer:** we asked for a clearer step-by-step flow for normal users (question → ideas → what matters → how sure → vote), smooth animations, and **public and private team rooms** with search, where the organiser approves who joins a private room.
+4. **Fixes from testing:** clear old votes when the options change, give identical votes different codes, count "ranked first" on expected value, and show a tie instead of a false groupthink alert.
 
 ## What the AI got wrong, and how we fixed it
 
@@ -23,14 +24,14 @@ Context in the same chat: our agreed idea, "FairDecide: everyone votes anonymous
 - Editing the options after voting made the results page crash and stay blank. Now old votes are cleared, and every screen checks its data before it opens.
 - Two teammates who gave the same scores got the same vote code, so the second vote was rejected. Each code now has a random part.
 - A full tie was reported as groupthink. Ties now get their own message.
-- A real-time chat between phones would need a server, and the free service we tried was blocked in our build environment. The team room saves messages on the device and can copy the discussion.
+- A real-time chat between phones would need a server, and the free service we tried was blocked in our build environment. In this prototype, team rooms, join requests and approvals are saved on the device.
 
 ## Course theory behind our solution: where the user sees it
 
 - **Programmed vs nonprogrammed decisions:** step 1 sends routine decisions to "use your rule".
 - **Certainty, risk and uncertainty:** step 2 changes the result. Under risk, options are ranked on **expected value** and the card has a plan B. Under uncertainty, the card becomes a **trial decision**.
 - **Decision matrix:** steps 3 and 5 show the weights, the table and the ranking.
-- **Group decisions, groupthink and devil's advocate:** secret scoring, the groupthink alert, devil's advocate questions, and team room alerts for loud and quiet members.
+- **Group decisions, groupthink and devil's advocate:** secret voting with faces (no names), the groupthink alert, the decision advisor's devil's-advocate questions, and team room alerts for loud and quiet members.
 - **Escalation of commitment:** the sunk-cost question in step 3 and the alert in step 5.
 
 ## AI-use declaration
