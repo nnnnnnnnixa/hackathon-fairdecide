@@ -17,7 +17,7 @@ Context in the same chat: our agreed idea, "FairDecide: everyone votes anonymous
 2. **Testing:** we asked for extra AI reviewer agents to check the UX/UI design, the code quality and the full end-to-end flow.
 3. **Simpler and richer:** we asked for a clearer step-by-step flow for normal users (question → ideas → what matters → how sure → vote), smooth animations, and **public and private team rooms** with search, where the organiser approves who joins a private room.
 4. **Fixes from testing:** clear old votes when the options change, give identical votes different codes, count "ranked first" on expected value, and show a tie instead of a false groupthink alert.
-5. **Easier voting and invites:** one question per screen with 5 faces, a private-room invite link that opens a "please wait for the organiser" page and sends the organiser a 🔔 notification, and an installable app (PWA).
+5. **Easier voting and real invites:** one question per screen with 5 faces. A teammate opens the private-room link, asks to join, and the organiser gets a 🔔 notification in the app and taps Approve. The teammate is let in automatically, votes, and the secret vote arrives on the organiser's phone. Installable app (PWA).
 
 ## What the AI got wrong, and how we fixed it
 
@@ -26,7 +26,7 @@ Context in the same chat: our agreed idea, "FairDecide: everyone votes anonymous
 - Two teammates who gave the same scores got the same vote code, so the second vote was rejected. Each code now has a random part.
 - A full tie was reported as groupthink. Ties now get their own message.
 - Tapping a face twice quickly skipped the next question and filled in a fake score. Now repeat taps are ignored.
-- A real-time chat between phones would need a server, and the free service we tried was blocked in our build environment. In this prototype, team rooms, join requests and approvals are saved on the device.
+- A real-time link between phones needs a server. We use the free ntfy.sh relay: join requests, approvals and secret votes go straight to the right phone. The chat itself stays on each device in this prototype.
 
 ## Course theory behind our solution: where the user sees it
 

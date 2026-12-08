@@ -272,7 +272,7 @@ footer{color:var(--ink);opacity:.65;font-size:.74rem;text-align:center;padding:0
   </div>
 </header>
 <main class="wrap" id="app"></main>
-<footer>FairDecide · hackathon prototype · example data only · everything stays on this device</footer>
+<footer>FairDecide · hackathon prototype · example data only · join requests and secret votes travel through the free ntfy.sh relay</footer>
 <nav class="dock off" id="dock" aria-label="Navigation">
   <button class="circle" id="dockBack" type="button" aria-label="Back">←</button>
   <span class="ttl" id="dockTitle"></span>
@@ -342,7 +342,7 @@ function load(){ try{
   if(!o.card||typeof o.card!=="object") o.card=fresh().card;
   if(!o.myCodes||typeof o.myCodes!=="object"||Array.isArray(o.myCodes)) o.myCodes={};
   o.notes=Array.isArray(s.notes)?s.notes.filter(n=>n&&typeof n==="object").slice(-30).map(n=>({t:String(n.t||""),k:String(n.k||""),who:String(n.who||""),read:!!n.read})):[];
-  o.waiting=s.waiting&&typeof s.waiting==="object"?{n:String(s.waiting.n||"").slice(0,30),h:String(s.waiting.h||"").slice(0,30),k:String(s.waiting.k||"").slice(0,12),sent:!!s.waiting.sent}:null;
+  o.waiting=s.waiting&&typeof s.waiting==="object"?{n:String(s.waiting.n||"").slice(0,30),h:String(s.waiting.h||"").slice(0,30),k:String(s.waiting.k||"").slice(0,12),sent:!!s.waiting.sent,id:String(s.waiting.id||"").slice(0,16)}:null;
   ["me","lastCode","view","prev","voteMode"].forEach(k=>{ if(typeof o[k]!=="string") o[k]=fresh()[k]||""; });
   return o; }catch(e){ return null; } }
 function room(){ const r=S.rooms[S.room]; return r&&r.joined?r:S.rooms.find(x=>x.joined); }
@@ -544,9 +544,9 @@ wait(){ const w=S.waiting||{}; return `
     <div class="hourglass">⏳</div>
     <h2 style="margin-top:10px">Please wait for the organiser</h2>
     <p class="muted"><b>${esc(nameOf(w.h||"The organiser"))}</b> needs to add you to the private room <b>“${esc(w.n)}”</b>.</p>
-    ${w.sent?`<p><span class="pulse"></span><b>Request sent.</b> You'll get in as soon as you're approved.</p>
-      <p class="muted small-t">When the organiser approves you, they send you a link. Open it and you're in.</p>
-      <button class="btn glass small" id="resend" type="button">📋 Copy my request again</button>`:`
+    ${w.sent?`<p><span class="pulse"></span><b>Request sent to the organiser.</b></p>
+      <p class="muted small-t">Keep this page open. It opens the room by itself as soon as the organiser taps “Approve” in their app.</p>
+      <button class="btn glass small" id="resend" type="button">📋 Not arriving? Copy request link</button>`:`
       <label for="wName" style="text-align:left">Your name</label>
       <input type="text" id="wName" maxlength="30" value="${esc(S.me)}" placeholder="e.g. Mei 🇨🇳">
       <button class="btn" id="askJoin" type="button" style="width:100%;margin-top:12px">${arrow("Ask to join")}</button>`}
@@ -745,7 +745,7 @@ share(){
   $("#toResults").onclick=()=>{ if(S.votes.length>=2) go("results"); };
   $("#addCodes").onclick=()=>{
     const found=$("#codes").value.match(/FD-[A-Za-z0-9_-]+/g)||[]; let ok=0,bad=0,dup=0;
-    found.forEach(code=>{ if(S.codes.includes(code)){ dup++; return; } try{ const x=b64d(code.slice(3)); const good=x.i===S.d.id&&Array.isArray(x.v)&&x.v.length===S.d.opts.length&&x.v.every(r=>Array.isArray(r)&&r.length===S.d.crit.length&&r.every(n=>Number.isInteger(n)&&n>=1&&n<=5)); if(good){ S.votes.push(x.v); S.codes.push(code); ok++; } else bad++; }catch(e){ bad++; } });
+    found.forEach(code=>{ const r=addCode(code); if(r==="ok") ok++; else if(r==="dup") dup++; else bad++; });
     save(); render(); toast(found.length?`${ok} added${dup?` · ${dup} already added`:""}${bad?` · ${bad} not for this decision`:""}`:"No vote codes found");
   };
 },
@@ -755,11 +755,13 @@ vote(){
   const qb=$("#qBack"); if(qb) qb.onclick=()=>{ QZ.i=Math.max(0,Math.min(QZ.i,Q.length)-1); render(); };
   const read=()=>S.d.opts.map((_,oi)=>S.d.crit.map((_,ci)=>{ const k=Q.findIndex(([o,c])=>o===oi&&c===ci); return QZ.a[k]||3; }));
   const av=$("#addVote"); if(av) av.onclick=()=>{ S.votes.push(read()); QZ={i:0,a:[]}; save(); toast("Vote saved and hidden 🙈 Pass the phone on"); go("share"); };
-  const mc=$("#makeCode"); if(mc) mc.onclick=()=>{ S.lastCode="FD-"+b64e({i:S.d.id,n:rnd(),v:read()}); S.myCodes[S.d.id]=S.lastCode; QZ={i:0,a:[]}; save(); go("votecode"); };
+  const mc=$("#makeCode"); if(mc) mc.onclick=()=>{ S.lastCode="FD-"+b64e({i:S.d.id,n:rnd(),v:read()}); S.myCodes[S.d.id]=S.lastCode; QZ={i:0,a:[]}; save(); go("votecode");
+    if(RL.vr&&RL.vr.i===S.d.id) relaySend(RL.vr.k,{t:"vote",c:S.lastCode}).then(ok=>toast(ok?"🗳 Secret vote sent to the organiser ✓":"No connection · copy the code and send it")); };
 },
 wait(){
   const w=S.waiting, link=()=>location.origin+location.pathname+"#req="+b64e({k:w.k,n:S.me,r:w.n});
-  const ask=$("#askJoin"); if(ask) ask.onclick=()=>{ const n=$("#wName").value.trim(); if(!n) return toast("Add your name first"); S.me=n; w.sent=true; save(); copy(`Hi ${nameOf(w.h)}! Please add me to “${w.n}” on FairDecide: ${link()}`,"Request copied ✓ Send it to the organiser"); render(); };
+  const ask=$("#askJoin"); if(ask) ask.onclick=()=>{ const n=$("#wName").value.trim(); if(!n) return toast("Add your name first"); S.me=n.slice(0,30); w.id=rnd()+rnd(); w.sent=true; save(); render();
+    relaySend(w.k,{t:"req",n:S.me,id:w.id}).then(ok=>{ if(ok){ toast("🔔 Request sent · the organiser gets a notification"); relayPoll(); } else copy(`Hi ${nameOf(w.h)}! Please add me to “${w.n}” on FairDecide: ${link()}`,"No connection · request link copied, send it to the organiser"); }); };
   const rs=$("#resend"); if(rs) rs.onclick=()=>copy(`Hi ${nameOf(w.h)}! Please add me to “${w.n}” on FairDecide: ${link()}`,"Request copied ✓");
 },
 votecode(){
@@ -800,8 +802,11 @@ chat(){
     $("#roomSearch").addEventListener("input",list); list(); $("#roomSearch").focus();
   };
   $$("[data-approve]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.approve,1)[0]; R.chat.push({who:"Facilitator 📌",tag:"comment",text:`${n} joined the room ✅`,like:0}); S.notes.forEach(x=>{ if(x.k===R.key&&x.who===n) x.read=true; }); save(); render();
+    const rid=RL.rids[R.key+"|"+n];
+    if(rid){ let d=null; if(S.d&&ready(S.d)&&S.voteMode!=="remote"){ const {demo,id,...rest}=S.d; d=rest; }
+      relaySend(R.key,{t:"ok",id:rid,n:R.name,h:S.me||"Organiser",d}).then(ok=>{ if(ok) toast("✅ "+nameOf(n)+" is in"+(d?" and can vote now":"")); else copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"No connection · approval link copied, send it to "+nameOf(n)); }); return; }
     copy(`You're in! 🎉 Open this to join “${R.name}”: ${location.origin+location.pathname}#ok=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"✅ Approved · approval link copied, send it to "+nameOf(n)); });
-  $$("[data-decline]").forEach(b=>b.onclick=()=>{ const n=room().requests.splice(+b.dataset.decline,1)[0]; save(); render(); toast("Request from "+nameOf(n)+" declined"); });
+  $$("[data-decline]").forEach(b=>b.onclick=()=>{ const R=room(), n=R.requests.splice(+b.dataset.decline,1)[0], rid=RL.rids[R.key+"|"+n]; if(rid) relaySend(R.key,{t:"no",id:rid}); save(); render(); toast("Request from "+nameOf(n)+" declined"); });
   const ci=$("#copyInvite"); if(ci) ci.onclick=()=>{ const R=room(); if(R.priv){ copy(`Join my private room “${R.name}” on FairDecide: ${location.origin+location.pathname}#join=${b64e({k:R.key,n:R.name,h:S.me||"Organiser"})}`,"Invite link copied ✓ Send it to your teammate"); } else copy(`Join our FairDecide room “${R.name}”: ${location.origin+location.pathname} → 💬 → 🔍 Find → “${R.name}”`,"Invite copied ✓"); };
   $$("[data-tag]").forEach(b=>b.onclick=()=>{ tag=b.dataset.tag; $$("[data-tag]").forEach(x=>x.classList.toggle("sel",x===b)); });
   $$("[data-like]").forEach(b=>b.ondblclick=()=>{ const m=room().chat[+b.dataset.like]; m.like=(m.like||0)+1; save(); render(); });
@@ -848,19 +853,60 @@ function openRoomLink(){
     const R=S.rooms[i]; if(name&&!R.requests.includes(name)) R.requests.push(name);
     S.room=i; go("chat"); notify(`${nameOf(name)} wants to join “${R.name}”`,k,name); return true;
   }
-  if(m[1]==="ok"){
-    if(i>=0){ S.rooms[i].joined=true; S.rooms[i].pending=false; S.room=i; }
-    else { S.rooms.push({name:name||"Private room",priv:true,code:"",key:k,chat:[{who:"Facilitator 📌",tag:"comment",text:`${S.me||"You"} joined the room ✅`,like:0}],joined:true,owner:false,pending:false,host,requests:[]}); S.room=S.rooms.length-1; }
-    S.waiting=null; save(); go("chat"); toast("🎉 You're in! "+nameOf(host||"The organiser")+" added you"); return true;
-  }
+  if(m[1]==="ok"){ joinRoom(k,name,host); return true; }
   return false;
 }
+function joinRoom(k,name,host){
+  const i=S.rooms.findIndex(r=>r.key===k);
+  if(i>=0){ S.rooms[i].joined=true; S.rooms[i].pending=false; S.room=i; }
+  else { if(S.rooms.length>=12) S.rooms.splice(S.rooms.findIndex(r=>!r.owner&&r!==room()),1); S.rooms.push({name:name||"Private room",priv:true,code:"",key:k,chat:[{who:"Facilitator 📌",tag:"comment",text:`${S.me||"You"} joined the room ✅`,like:0}],joined:true,owner:false,pending:false,host,requests:[]}); S.room=S.rooms.length-1; }
+  S.waiting=null; save(); go("chat"); toast("🎉 You're in! "+nameOf(host||"The organiser")+" added you");
+}
+
+function addCode(code){
+  if(!/^FD-[A-Za-z0-9_-]+$/.test(code)) return "bad"; if(S.codes.includes(code)) return "dup";
+  try{ const x=b64d(code.slice(3)); const good=x.i===S.d.id&&Array.isArray(x.v)&&x.v.length===S.d.opts.length&&x.v.every(r=>Array.isArray(r)&&r.length===S.d.crit.length&&r.every(n=>Number.isInteger(n)&&n>=1&&n<=5)); if(good){ S.votes.push(x.v); S.codes.push(code); return "ok"; } }catch(e){}
+  return "bad";
+}
+/* ============ Live link between phones (ntfy.sh relay: join requests, approvals, votes) ============ */
+const RELAY="https://ntfy.sh/", topic=k=>"fairdecide-"+k;
+const RL=(()=>{ try{ const x=JSON.parse(localStorage.getItem("fd-relay")||"{}"); return {seen:Array.isArray(x.seen)?x.seen.slice(-300):[],rids:x.rids&&typeof x.rids==="object"?x.rids:{},vr:x.vr&&typeof x.vr==="object"?x.vr:null}; }catch(e){ return {seen:[],rids:{},vr:null}; } })();
+function saveRL(){ try{ RL.seen=RL.seen.slice(-300); localStorage.setItem("fd-relay",JSON.stringify(RL)); }catch(e){} }
+function relaySend(k,obj){ if(!k) return Promise.resolve(false); return fetch(RELAY+topic(k),{method:"POST",body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false); }
+let relayBusy=false;
+async function relayPoll(){
+  const keys=[...new Set([...S.rooms.filter(r=>r.priv&&r.owner&&r.key&&!/^\d+$/.test(r.key)).map(r=>r.key),...(S.waiting&&S.waiting.sent&&S.waiting.id?[S.waiting.k]:[])])];
+  if(!keys.length||relayBusy||!navigator.onLine) return; relayBusy=true;
+  try{ const res=await fetch(RELAY+keys.map(topic).join(",")+"/json?poll=1&since=6h"); const txt=res.ok?await res.text():"";
+    txt.split("\n").forEach(line=>{ if(!line.trim()) return; let e,m; try{ e=JSON.parse(line); }catch(_){ return; }
+      if(e.event!=="message"||!e.id||RL.seen.includes(e.id)) return; RL.seen.push(e.id);
+      try{ m=JSON.parse(e.message); }catch(_){ return; } if(!m||typeof m!=="object") return;
+      try{ handleRelay(String(e.topic||"").replace("fairdecide-",""),m); }catch(_){} });
+    saveRL();
+  }catch(e){} relayBusy=false;
+}
+function handleRelay(k,m){
+  const R=S.rooms.find(r=>r.key===k&&r.owner), w=S.waiting;
+  if(m.t==="req"&&R){ const n=String(m.n||"").trim().slice(0,30); if(!n) return; RL.rids[k+"|"+n]=String(m.id||"").slice(0,16);
+    if(!R.requests.includes(n)) R.requests.push(n); save(); if(S.view==="chat") render(); notify(`${nameOf(n)} wants to join “${R.name}”`,k,n); return; }
+  if(m.t==="vote"&&R&&S.d&&S.voteMode!=="remote"){ const r=addCode(String(m.c||"")); if(r==="ok"){ save(); if(["share","results"].includes(S.view)) render(); toast("🗳 New secret vote arrived · "+S.votes.length+" votes"); } return; }
+  if(w&&w.k===k&&m.id&&m.id===w.id){
+    if(m.t==="no"){ S.waiting=null; save(); go("home"); toast("The organiser declined the request"); return; }
+    if(m.t==="ok"){ joinRoom(k,String(m.n||w.n).slice(0,30),String(m.h||w.h).slice(0,30));
+      let d=null; try{ d=m.d?sanitizeDecision(m.d):null; }catch(_){}
+      if(d&&ready(d)){ d.id=decisionId(d); RL.vr={k,i:d.id}; saveRL(); setTimeout(()=>{ openDecision(d); toast("🎉 You're in! Now cast your secret vote"); },1200); } }
+  }
+}
+setInterval(relayPoll,5000); setTimeout(relayPoll,800);
 
 /* ============ Shared voting link ============ */
 function openFromHash(){
   const m=location.hash.match(/^#d=([A-Za-z0-9_-]+)/); if(!m) return false;
   history.replaceState(null,"",location.pathname);
   let d; try{ d=sanitizeDecision(b64d(m[1])); if(!ready(d)) throw 0; }catch(e){ toast("This voting link is broken"); return false; }
+  return openDecision(d);
+}
+function openDecision(d){
   d.id=decisionId(d);
   if(S.d&&S.d.id===d.id&&S.voteMode!=="remote"){ go("share"); return true; }
   if(S.d&&S.voteMode!=="remote"){ const {view,d:od,votes,codes,card,rooms,room:rm,prev}=S; S.backup={view,d:od,votes,codes,card,rooms,room:rm,prev,voteMode:"local"}; }
