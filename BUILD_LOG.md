@@ -2,7 +2,7 @@
 
 **Team:** _team name and members_
 **Challenge:** I2 · One team, five countries, no decisions
-**App link:** _GitHub Pages link_
+**App link:** https://nnnnnnnnixa.github.io/hackathon-fairdecide/
 **GitHub repository:** https://github.com/nnnnnnnnixa/hackathon-fairdecide
 
 ## First prompt (copied exactly)

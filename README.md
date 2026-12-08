@@ -9,7 +9,7 @@
 | **User** | An international student start-up team (5 people, 5 countries) that works remotely |
 | **Problem** | Big decisions happen in a group chat: messages are misread, the loudest voice wins, quiet members are not heard, and disagreement turns into conflict. |
 | **Tools used** | Claude (AI coding assistant), GitHub, GitHub Pages |
-| **Live link** | _add the GitHub Pages link here_ |
+| **Live link** | https://nnnnnnnnixa.github.io/hackathon-fairdecide/ |
 
 ## Evidence
 
